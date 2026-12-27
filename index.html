@@ -205,6 +205,11 @@ const DEF={art:'paint',design:'product',film:'film',fashion:'fashion',concert:'m
 const FORM={show:['展覽','art','design','theme'],film:['電影放映','film'],concert:['演唱會','concert'],classical:['音樂會','classical'],stage:['劇場演出','theatre','dance','trad'],popup:['快閃店與門市','popup','fashion'],fair:['節慶與博覽會','fair'],kids:['親子','kids']};
 const SHOP={'KKTIX':'https://kktix.com/','拓元':'https://tixcraft.com/','遠大':'https://ticketplus.com.tw/','寬宏':'https://kham.com.tw/','年代':'https://ticket.com.tw/','ibon':'https://ticket.ibon.com.tw/','OPENTIX':'https://www.opentix.life/','Klook':'https://www.klook.com/zh-TW/'};
 const pr=e=>/未公布/.test(e.price||'未公布')?'':e.price;
+// 美術：跨大類的捷徑，只看展覽形式為 art 的活動；不出現在類別圖
+Object.defineProperty(C,'art',{value:['美術','var(--ink)','var(--bg)','','美術']});
+const AS={'art-paint':['繪畫','油畫、水彩、版畫、水墨','paint'],'art-sculpt':['雕塑','石雕、木雕、銅雕、現代材質','sculpt'],'art-install':['裝置','空間、聲音與影像裝置','install'],'art-photo':['攝影','紀實、藝術與商業攝影','photo'],'art-craft':['工藝','陶藝、金工、玻璃、木工、書法、編織','ceramic metal glass wood callig fiber']};
+for(const k in AS){AS[k][2]=AS[k][2].split(' ');TM[k]=[k,'art',AS[k][0],AS[k][1]];T.push(TM[k])}
+const has=(e,s)=>AS[s]?e.cat==='art'&&e.arts.some(a=>AS[s][2].includes(a)):e.arts.includes(s);
 const S={cat:'pick',sub:'',form:'',w:'now',day:'',q:'',city:'',sort:'end',free:false,fav:false,n:48};
 let E=[],favs=new Set(),loaded=false,err='',meta=null,slow=false,back=null;
 const iso=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
@@ -212,7 +217,7 @@ const today=()=>iso(new Date()),U=s=>Date.parse(s+'T00:00:00Z'),add=(s,n)=>new D
 const md=s=>+s.slice(5,7)+'/'+ +s.slice(8),wd=s=>'日一二三四五六'[new Date(U(s)).getUTCDay()],full=s=>`${s.slice(0,4)}/${md(s)}（${wd(s)}）`;
 const on=(e,a,b)=>Array.isArray(e.days)?e.days.some(d=>d>=a&&d<=b):e.start<=b&&e.end>=a;
 const next=(e,t)=>Array.isArray(e.days)?(e.days.find(d=>d>=t)||e.end):e.start;
-const inG=(e,g)=>e.arts.some(a=>TM[a][1]===g),isCat=e=>S.cat==='all'||(S.cat==='pick'?!!e.pick:S.sub?e.arts.includes(S.sub):inG(e,S.cat));
+const inG=(e,g)=>e.arts.some(a=>TM[a][1]===g),isCat=e=>S.cat==='all'||(S.cat==='pick'?!!e.pick:S.sub?has(e,S.sub):S.cat==='art'?e.cat==='art':inG(e,S.cat));
 const weekend=t=>{const g=new Date(U(t)).getUTCDay();return g===0?[t,t]:g===6?[t,add(t,1)]:[add(t,6-g),add(t,7-g)]};
 function inWhen(e,t){if(e.end<t)return false;if(S.day)return on(e,S.day,S.day);if(S.w==='now')return on(e,t,t);if(S.w==='weekend')return on(e,...weekend(t));if(S.w==='soon')return next(e,t)>t;return true}
 function base(e,t,skipWhen){const q=S.q.trim().toLowerCase();return e.end>=t&&(skipWhen||inWhen(e,t))&&(!S.city||e.city===S.city||e.city==='全台')&&(!S.free||e.free)&&(!S.form||FORM[S.form].includes(e.cat))&&(!S.fav||favs.has(e.id))&&(!q||[e.title,e.venue,e.city,e.desc,e.look,e.address,...e.arts.map(a=>TM[a][2])].join(' ').toLowerCase().includes(q))}
@@ -226,7 +231,7 @@ function subs(cnt){const g=C[S.cat],box=$('subs');box.hidden=!g[4];if(!g[4]){box
  box.innerHTML=`<h2>${g[4]}</h2><div class="chips" role="group" aria-label="${g[4]}子類"><button data-s="" aria-pressed="${!S.sub}">全部<b>${loaded?cnt[S.cat]||0:''}</b></button>${T.filter(t=>t[1]===S.cat).map(t=>`<button data-s="${t[0]}" aria-pressed="${S.sub===t[0]}" class="${cnt['_'+t[0]]?'':'z'}">${t[2]}<b>${loaded?cnt['_'+t[0]]||0:''}</b></button>`).join('')}</div>${S.sub?`<p>${TM[S.sub][3]}</p>`:''}`;
  if(f!=null)box.querySelector(`[data-s="${f}"]`)?.focus()}
 function draw(){
- const t=today(),pool=E.filter(e=>base(e,t)),cnt={all:pool.length,pick:pool.filter(e=>e.pick).length};pool.forEach(e=>{for(const g of new Set(e.arts.map(a=>TM[a][1])))cnt[g]=(cnt[g]||0)+1;for(const a of e.arts)cnt['_'+a]=(cnt['_'+a]||0)+1});subs(cnt);
+ const t=today(),pool=E.filter(e=>base(e,t)),cnt={all:pool.length,pick:pool.filter(e=>e.pick).length};pool.forEach(e=>{for(const g of new Set(e.arts.map(a=>TM[a][1])))cnt[g]=(cnt[g]||0)+1;for(const a of e.arts)cnt['_'+a]=(cnt['_'+a]||0)+1;if(e.cat==='art'){cnt.art=(cnt.art||0)+1;for(const k in AS)if(has(e,k))cnt['_'+k]=(cnt['_'+k]||0)+1}});subs(cnt);
  for(const b of $('cats').children){b.setAttribute('aria-pressed',b.dataset.c===S.cat);b.querySelector('b').textContent=loaded?cnt[b.dataset.c]||0:''}
  for(const b of $('when').children)b.setAttribute('aria-pressed',!S.day&&b.dataset.w===S.w);
  $('free').setAttribute('aria-pressed',S.free);$('fav').setAttribute('aria-pressed',S.fav);
@@ -238,7 +243,7 @@ function draw(){
  $('list').innerHTML=L.slice(0,S.n).map(e=>card(e,t)).join('');$('more').hidden=L.length<=S.n;
  $('none').hidden=!loaded||L.length>0;
  if(loaded&&!L.length){const n=E.filter(e=>base(e,t,true)&&(isCat(e))).length,all=S.w==='all'&&!S.day;
-  $('nonet').textContent=!E.length?'還沒有資料，下一次更新後會出現在這裡。':n&&!all?`這個時間沒有符合的活動，其他日期有 ${n} 檔。`:S.fav?'還沒有符合條件的收藏。按活動右上角的愛心就能加入。':S.sub&&!E.some(e=>e.arts.includes(S.sub))?`目前找不到「${TM[S.sub][2]}」有明確日期的公開展演。每週更新時會再找。`:'沒有符合條件的活動。';
+  $('nonet').textContent=!E.length?'還沒有資料，下一次更新後會出現在這裡。':n&&!all?`這個時間沒有符合的活動，其他日期有 ${n} 檔。`:S.fav?'還沒有符合條件的收藏。按活動右上角的愛心就能加入。':S.sub&&!E.some(e=>has(e,S.sub))?`目前找不到「${TM[S.sub][2]}」有明確日期的公開展演。每週更新時會再找。`:'沒有符合條件的活動。';
   $('nonego').hidden=!E.length;$('nonego').textContent=n&&!all?'全部日期':'清除篩選';$('nonego').dataset.r=n&&!all?'':'1'}
 }
 function stamp(){if(!meta?.updatedAt)return;const d=new Date(meta.updatedAt),old=Date.now()-d>10*864e5;
@@ -262,10 +267,10 @@ function route(){const k=decodeURIComponent(location.hash.slice(1));
  if(k.startsWith('e-')){if(loaded)open(k.slice(2));return}
  if($('dlg').open)$('dlg').close();
  const was=S.cat+S.sub;if(TM[k]){S.sub=k;S.cat=TM[k][1]}else if(C[k]){S.cat=k;S.sub=''}else return;
- if(was!==S.cat+S.sub)S.n=48;draw();{const c=$('cats'),b=c.querySelector('[aria-pressed=true]');if(b&&c.scrollWidth>c.clientWidth)c.scrollLeft=b.offsetLeft-c.offsetLeft-20}if(jump){jump=false;$(S.sub?'subs':'browse').scrollIntoView()}}
+ if(was!==S.cat+S.sub)S.n=48;draw();{const c=$('cats'),b=c.querySelector('[aria-pressed=true]');if(b&&c.scrollWidth>c.clientWidth)c.scrollLeft=b.offsetLeft-c.offsetLeft-20}if(jump){jump=false;$(S.sub||S.cat==='art'?'subs':'browse').scrollIntoView()}}
 addEventListener('hashchange',route);
-const HOT=[['film','電影'],['music','音樂'],['paint','繪畫'],['fashion','時裝']];
-function hot(){$('hot').innerHTML=HOT.map(([k,n])=>`<button data-h="${k}" style="--c:${C[TM[k][1]][1]}" aria-label="看${n}類的活動">${n}</button>`).join('')}
+const HOT=[['film','電影'],['music','音樂'],['art','美術'],['fashion','時裝']];
+function hot(){$('hot').innerHTML=HOT.map(([k,n])=>`<button data-h="${k}" aria-label="看${n}類的活動">${n}</button>`).join('')}
 $('hot').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.w='all';S.day=$('day').value='';S.q=$('q').value='';S.city=$('city').value='';S.form=$('form').value='';S.free=S.fav=false;jump=true;nav(b.dataset.h)};
 hot();
 function hero(){hot();const t=today(),P=E.filter(e=>e.end>=t&&e.look),f=P.find(e=>e.pick&&e.feature)||P.find(e=>e.pick&&on(e,t,t))||P.find(e=>on(e,t,t))||P[0];$('hero').hidden=!f;if(!f)return;
@@ -284,7 +289,7 @@ $('more').onclick=()=>{S.n+=48;draw()};
 $('ft').onclick=()=>$('ft').setAttribute('aria-expanded',$('fp').classList.toggle('open'));
 const mq=matchMedia('(max-width:560px)'),mv=()=>$(mq.matches?'tail':'hero').append($('soonbox'));mq.addEventListener('change',mv);mv();
 $('reset').onclick=()=>{if(!S.day&&(S.w==='weekend'||S.w==='soon')||S.day&&S.w!=='all')S.w='now';S.sort=$('sort').value='end';S.day=$('day').value='';S.q=$('q').value='';S.city=$('city').value='';S.form=$('form').value='';S.free=S.fav=false;go();$('when').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})};
-$('nonego').onclick=e=>{S.w='all';S.day=$('day').value='';if(e.target.dataset.r){if(!S.sub||E.some(e=>e.arts.includes(S.sub)))nav('all');else nav(TM[S.sub][1]);S.form=$('form').value='';S.free=S.fav=false;S.q=$('q').value='';S.city=$('city').value=''}go()};
+$('nonego').onclick=e=>{S.w='all';S.day=$('day').value='';if(e.target.dataset.r){if(!S.sub||E.some(e=>has(e,S.sub)))nav('all');else nav(TM[S.sub][1]);S.form=$('form').value='';S.free=S.fav=false;S.q=$('q').value='';S.city=$('city').value=''}go()};
 document.addEventListener('click',e=>{const f=e.target.closest('[data-f]'),o=e.target.closest('[data-o]');if(f)fav(f.dataset.f);else if(o)nav('e-'+o.dataset.o)});
 $('x').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{if(location.hash.startsWith('#e-'))nav(S.sub||S.cat)});$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 try{favs=new Set(JSON.parse(localStorage.getItem('favs')||'[]'))}catch{}
