@@ -111,6 +111,8 @@ h1{display:flex;align-items:center;gap:14px;font-size:30px;line-height:1;letter-
 .ck::before{content:"";width:13px;height:13px;border:1px solid var(--soft);transition:.2s}
 .ck:hover::before{border-color:var(--ink)}.ck[aria-pressed=true]{font-weight:700}.ck[aria-pressed=true]::before{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--bg)}
 #reset{margin-left:auto;min-height:44px;padding:0;border:0;background:none;font-size:15px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}#reset:disabled{visibility:hidden}
+#ft{display:none}#tail{background:var(--k);color:var(--w);padding-block:44px 8px}#tail:empty{display:none}
+@media(max-width:560px){#ft{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;padding:0;border:0;background:none;font-size:15px}#ft::after{content:"";width:7px;height:7px;margin-top:-4px;border:solid;border-width:0 1.3px 1.3px 0;transform:rotate(45deg)}#ft[aria-expanded=true]::after{transform:rotate(225deg);margin-top:4px}#fp{display:none}#fp.open{display:block}#fp .flt{margin-top:12px}#sum{padding-top:8px}header{padding-block:20px 24px}.top{margin-bottom:16px}#hot{margin-bottom:18px}.hero{margin-bottom:26px}.feat svg{height:140px}.feat div{padding:20px 20px 24px;gap:10px}#browse{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#cats{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:20px;margin-inline:-20px;padding-inline:20px;scrollbar-width:none}#cats::-webkit-scrollbar{display:none}#cats .poster{flex:0 0 116px;scroll-snap-align:start}.tools{padding-top:18px}}
 .tog{min-height:44px;padding:0 22px;border:1px solid var(--ink);background:none}.tog:hover{background:var(--ink);color:var(--bg)}
 #sum{padding-block:18px 14px;color:var(--soft);font-size:15px}
 @media(max-width:900px){.flt{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 26px}.fd.wide{grid-column:1/-1}}
@@ -119,13 +121,14 @@ h1{display:flex;align-items:center;gap:14px;font-size:30px;line-height:1;letter-
 <section class="band tools" aria-label="篩選">
   <div class="seg" id="when" role="group" aria-label="時間">
     <button data-w="now">現在展出</button><button data-w="weekend">本週末</button><button data-w="soon">即將登場</button><button data-w="all">全部</button></div>
-  <div class="flt">
+  <button id="ft" aria-expanded="false" aria-controls="fp">篩選</button>
+  <div id="fp"><div class="flt">
     <label class="fd wide"><span>搜尋</span><input id="q" type="search" placeholder="名稱、場地或內容"></label>
     <label class="fd dd" id="dayf"><span>日期</span><em id="dayt" aria-hidden="true">不限日期</em><input type="date" id="day" aria-label="指定日期"></label>
     <label class="fd"><span>縣市</span><select id="city" aria-label="縣市"><option value="">所有縣市</option></select></label>
     <label class="fd"><span>形式</span><select id="form" aria-label="形式"><option value="">所有形式</option></select></label>
     <label class="fd"><span>排序</span><select id="sort" aria-label="排序"><option value="end">最快結束</option><option value="start">最早開始</option><option value="new">最近開始</option></select></label></div>
-  <div class="opt"><button class="ck" id="free" aria-pressed="false">只看免費</button><button class="ck" id="fav" aria-pressed="false">我的收藏</button><button id="reset" disabled>重設</button></div>
+  <div class="opt"><button class="ck" id="free" aria-pressed="false">只看免費</button><button class="ck" id="fav" aria-pressed="false">我的收藏</button><button id="reset" disabled>重設</button></div></div>
 </section>
 <p class="band" id="sum" role="status"></p>
 
@@ -155,6 +158,7 @@ footer{background:var(--k);color:var(--w);padding-block:52px 40px}footer h2{font
 .ab{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:26px 36px}.ab div{border-top:1px solid #4a4a4a;padding-top:14px}.ab h3{margin:0 0 6px;font-size:17px}.ab p{font-size:15px;color:#cfcfcf}
 #stamp{margin-top:30px;font-size:14px;color:#a8a8a8}
 </style>
+<section class="band" id="tail"></section>
 <footer class="band" id="about"><h2>關於網站</h2><div class="ab"><div><h3>收錄</h3><p>台灣正在發生的藝術<br>7 大類、40 個子類</p></div><div><h3>精選</h3><p>每週七檔<br>看作品分量，不看人氣</p></div><div><h3>資料</h3><p>每週五更新，並非完整清單<br>出發前請查官方公告</p></div><div><h3>收藏</h3><p>不用登入，只存在這個瀏覽器</p></div></div><p id="stamp"></p></footer>
 
 <style>
@@ -201,6 +205,7 @@ const TM=Object.fromEntries(T.map(t=>[t[0],t]));
 const DEF={art:'paint',design:'product',film:'film',fashion:'fashion',concert:'music',classical:'music',theatre:'drama',dance:'dance',trad:'drama',kids:'drama'};
 const FORM={show:['展覽','art','design','theme'],film:['電影放映','film'],concert:['演唱會','concert'],classical:['音樂會','classical'],stage:['劇場演出','theatre','dance','trad'],popup:['快閃店與門市','popup','fashion'],fair:['節慶與博覽會','fair'],kids:['親子','kids']};
 const SHOP={'KKTIX':'https://kktix.com/','拓元':'https://tixcraft.com/','遠大':'https://ticketplus.com.tw/','寬宏':'https://kham.com.tw/','年代':'https://ticket.com.tw/','ibon':'https://ticket.ibon.com.tw/','OPENTIX':'https://www.opentix.life/','Klook':'https://www.klook.com/zh-TW/'};
+const pr=e=>/未公布/.test(e.price||'未公布')?'':e.price;
 const S={cat:'pick',sub:'',form:'',w:'now',day:'',q:'',city:'',sort:'end',free:false,fav:false,n:48};
 let E=[],favs=new Set(),loaded=false,err='',meta=null,slow=false,back=null;
 const iso=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
@@ -216,7 +221,7 @@ function left(e,t){if(next(e,t)>t){const n=diff(t,next(e,t)),v=e.cat==='film'?'�
 const heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.9a4.6 4.6 0 0 1 8.500 2.400c0 6.100-8.500 11.200-8.500 11.200z"/></svg>';
 const sty=e=>{const g=C[S.cat]?.[4]&&inG(e,S.cat)?S.cat:TM[e.arts[0]][1],k=C[g];return `--c:${k[1]};--f:${k[2]}`};
 function card(e,t){const l=left(e,t),one=e.start===e.end||e.openRun,f=favs.has(e.id);
- return `<article class="tk" style="${sty(e)}"><div class="dt"><b>${md(e.start)}</b>${one?`<i>${e.openRun?(e.cat==='film'?'上映':'起'):'週'+wd(e.start)}</i>`:`<i>至</i><b>${md(e.end)}</b>`}<em>${TM[S.sub&&e.arts.includes(S.sub)?S.sub:e.arts[0]][2]}</em></div><div class="bd"><h2><button data-o="${esc(e.id)}">${esc(e.title)}</button></h2><p>${esc([e.city,e.venue].filter(Boolean).join('・'))}</p>${l?`<p class="left">${l}</p>`:''}${e.look||e.desc?`<p class="lk">${esc(e.look||e.desc)}</p>`:''}<p class="pr">${esc(e.price)}</p></div><button class="hb" data-f="${esc(e.id)}" aria-pressed="${f}" aria-label="收藏 ${esc(e.title)}">${heart}</button></article>`}
+ return `<article class="tk" style="${sty(e)}"><div class="dt"><b>${md(e.start)}</b>${one?`<i>${e.openRun?(e.cat==='film'?'上映':'起'):'週'+wd(e.start)}</i>`:`<i>至</i><b>${md(e.end)}</b>`}<em>${TM[S.sub&&e.arts.includes(S.sub)?S.sub:e.arts[0]][2]}</em></div><div class="bd"><h2><button data-o="${esc(e.id)}">${esc(e.title)}</button></h2><p>${esc([e.city,e.venue].filter(Boolean).join('・'))}</p>${l?`<p class="left">${l}</p>`:''}${e.look||e.desc?`<p class="lk">${esc(e.look||e.desc)}</p>`:''}${pr(e)?`<p class="pr">${esc(pr(e))}</p>`:""}</div><button class="hb" data-f="${esc(e.id)}" aria-pressed="${f}" aria-label="收藏 ${esc(e.title)}">${heart}</button></article>`}
 function subs(cnt){const g=C[S.cat],box=$('subs');box.hidden=!g[4];if(!g[4]){box.innerHTML='';return}
  box.style.cssText=`--c:${g[1]};--f:${g[2]}`;const f=document.activeElement?.dataset?.s;
  box.innerHTML=`<h2>${g[4]}</h2><div class="chips" role="group" aria-label="${g[4]}子類"><button data-s="" aria-pressed="${!S.sub}">全部<b>${loaded?cnt[S.cat]||0:''}</b></button>${T.filter(t=>t[1]===S.cat).map(t=>`<button data-s="${t[0]}" aria-pressed="${S.sub===t[0]}" class="${cnt['_'+t[0]]?'':'z'}">${t[2]}<b>${loaded?cnt['_'+t[0]]||0:''}</b></button>`).join('')}</div>${S.sub?`<p>${TM[S.sub][3]}</p>`:''}`;
@@ -226,7 +231,7 @@ function draw(){
  for(const b of $('cats').children){b.setAttribute('aria-pressed',b.dataset.c===S.cat);b.querySelector('b').textContent=loaded?cnt[b.dataset.c]||0:''}
  for(const b of $('when').children)b.setAttribute('aria-pressed',!S.day&&b.dataset.w===S.w);
  $('free').setAttribute('aria-pressed',S.free);$('fav').setAttribute('aria-pressed',S.fav);
- const nf=[S.q.trim(),S.city,S.form,S.free,S.fav,S.day||S.w==='weekend'||S.w==='soon'].filter(Boolean).length;$('dayt').textContent=S.day?md(S.day)+'（'+wd(S.day)+'）':'不限日期';for(const [i,v] of [['q',S.q.trim()],['day',S.day],['city',S.city],['form',S.form]])$(i).parentNode.classList.toggle('set',!!v);$('reset').disabled=!nf;$('reset').textContent=nf?`重設（${nf}）`:'重設';
+ const nf=[S.q.trim(),S.city,S.form,S.free,S.fav,S.day||S.w==='weekend'||S.w==='soon'].filter(Boolean).length;$('dayt').textContent=S.day?md(S.day)+'（'+wd(S.day)+'）':'不限日期';for(const [i,v] of [['q',S.q.trim()],['day',S.day],['city',S.city],['form',S.form]])$(i).parentNode.classList.toggle('set',!!v);{const k=[S.q.trim(),S.city,S.form,S.free,S.fav,S.day].filter(Boolean).length;$('ft').textContent=k?`篩選（${k}）`:'篩選'}$('reset').disabled=!nf;$('reset').textContent=nf?`重設（${nf}）`:'重設';
  const L=pool.filter(e=>isCat(e)),k={end:(a,b)=>a.end<b.end?-1:a.end>b.end?1:0,start:(a,b)=>next(a,t)<next(b,t)?-1:1,new:(a,b)=>a.start>b.start?-1:1}[S.sort];
  L.sort((a,b)=>k(a,b)||(a.id<b.id?-1:1));
  const wh=S.day?full(S.day):{now:'今天 '+full(t),weekend:'本週末 '+[...new Set(weekend(t))].map(md).join('、'),soon:'今天之後開始',all:'所有未結束'}[S.w];
@@ -243,9 +248,9 @@ function cities(){const o=['台北','新北','桃園','新竹','台中','彰化'
  $('city').innerHTML='<option value="">所有縣市</option>'+s.map(c=>`<option>${esc(c)}</option>`).join('');if(S.city&&!s.includes(S.city))S.city='';$('city').value=S.city}
 function open(id){const e=E.find(x=>x.id===id);if(!e)return;const one=e.start===e.end||e.openRun,h=u=>/^https:\/\//.test(u||'')?esc(u):'',place=[e.city,e.venue].filter(Boolean).join(' '),known=!/請見售票頁/.test(e.venue||'')&&!/^全台/.test(e.city||'');
  $('dh').style.cssText=sty(e);$('dcat').textContent=e.arts.map(a=>TM[a][2]).join('、')+(left(e,today())?'・'+left(e,today()):'');$('dtt').textContent=e.title;
- const R=[[e.openRun?(e.cat==='film'?'上映日':'開幕'):one?'日期':'期間',esc(one?full(e.start):full(e.start)+' 至 '+full(e.end))+(e.days?`<small>場次：${e.days.map(d=>md(d)+'（'+wd(d)+'）').join('、')}</small>`:e.openRun&&e.cat==='film'?'<small>下檔日由各戲院決定</small>':'')],['時間',esc(e.time||'來源未列出，請查官方公告')],e.closed&&['休館日',esc(e.closed)],['票價',esc(e.price)],e.ticket&&['購票',SHOP[e.ticket]?`<a href="${SHOP[e.ticket]}" target="_blank" rel="noopener">${esc(e.ticket)}</a>`:esc(e.ticket)],['地點',esc([e.city,e.venue].filter(Boolean).join('・'))+(e.address?`<small>${esc(e.address)}</small>`:'')],e.note&&['注意',esc(e.note)],['資料來源',(h(e.sourceUrl)?`<a href="${h(e.sourceUrl)}" target="_blank" rel="noopener">${esc(e.sourceName)}</a>`:esc(e.sourceName))+(e.checked?`<small>${esc(e.checked)} 查證</small>`:'')]].filter(Boolean);
+ const R=[[e.openRun?(e.cat==='film'?'上映日':'開幕'):one?'日期':'期間',esc(one?full(e.start):full(e.start)+' 至 '+full(e.end))+(e.days?`<small>場次：${e.days.map(d=>md(d)+'（'+wd(d)+'）').join('、')}</small>`:e.openRun&&e.cat==='film'?'<small>下檔日由各戲院決定</small>':'')],e.time&&['時間',esc(e.time)],e.closed&&['休館日',esc(e.closed)],pr(e)&&['票價',esc(pr(e))],e.ticket&&['購票',SHOP[e.ticket]?`<a href="${SHOP[e.ticket]}" target="_blank" rel="noopener">${esc(e.ticket)}</a>`:esc(e.ticket)],['地點',esc([e.city,e.venue].filter(Boolean).join('・'))+(e.address?`<small>${esc(e.address)}</small>`:'')],e.note&&['注意',esc(e.note)],['資料來源',(h(e.sourceUrl)?`<a href="${h(e.sourceUrl)}" target="_blank" rel="noopener">${esc(e.sourceName)}</a>`:esc(e.sourceName))+(e.checked?`<small>${esc(e.checked)} 查證</small>`:'')]].filter(Boolean);
  const s=e.openRun&&e.start<today()?today():next(e,today()),en=e.days||e.openRun?s:e.end,cal='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.title)+'&dates='+s.replace(/-/g,'')+'/'+add(en,1).replace(/-/g,'')+'&location='+encodeURIComponent(e.address||place);
- $('dbd').innerHTML=(e.desc?`<p>${esc(e.desc)}</p>`:'')+(e.look?`<div class="look"><b>怎麼看</b><p>${esc(e.look)}</p></div>`:'')+`<dl>${R.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl><div class="acts"><button class="main" data-f="${esc(id)}">${favs.has(id)?'取消收藏':'加入收藏'}</button>${known?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.address?(e.venue||'').replace(/ .*$/,'')+' '+e.address:place)}" target="_blank" rel="noopener">地圖</a>`:''}<a href="${esc(cal)}" target="_blank" rel="noopener">加到 Google 日曆</a></div>`;
+ $('dbd').innerHTML=(e.desc?`<p>${esc(e.desc)}</p>`:'')+(e.look?`<div class="look"><b>怎麼看</b><p>${esc(e.look)}</p></div>`:'')+`<dl>${R.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl><div class="acts"><button class="main" data-f="${esc(id)}">${favs.has(id)?'取消收藏':'加入收藏'}</button>${h(e.official)?`<a href="${h(e.official)}" target="_blank" rel="noopener">官方網站</a>`:''}${known?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.address?(e.venue||'').replace(/ .*$/,'')+' '+e.address:place)}" target="_blank" rel="noopener">地圖</a>`:''}<a href="${esc(cal)}" target="_blank" rel="noopener">加到 Google 日曆</a></div>`;
  if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
 const saveLocal=()=>{try{localStorage.setItem('favs',JSON.stringify([...favs]))}catch{}};
 function fav(id){const add=!favs.has(id);add?favs.add(id):favs.delete(id);saveLocal();draw();const m=$('dbd').querySelector(`[data-f]`);if(m&&m.dataset.f===id)m.textContent=add?'取消收藏':'加入收藏';}
@@ -258,7 +263,7 @@ function route(){const k=decodeURIComponent(location.hash.slice(1));
  if(k.startsWith('e-')){if(loaded)open(k.slice(2));return}
  if($('dlg').open)$('dlg').close();
  const was=S.cat+S.sub;if(TM[k]){S.sub=k;S.cat=TM[k][1]}else if(C[k]){S.cat=k;S.sub=''}else return;
- if(was!==S.cat+S.sub)S.n=48;draw();if(jump){jump=false;$(S.sub?'subs':'browse').scrollIntoView()}}
+ if(was!==S.cat+S.sub)S.n=48;draw();{const c=$('cats'),b=c.querySelector('[aria-pressed=true]');if(b&&c.scrollWidth>c.clientWidth)c.scrollLeft=b.offsetLeft-c.offsetLeft-20}if(jump){jump=false;$(S.sub?'subs':'browse').scrollIntoView()}}
 addEventListener('hashchange',route);
 const HOT=[['paint','繪畫'],['music','音樂'],['film','電影'],['fashion','時裝'],['drama','戲劇'],['comic','漫畫'],['photo','攝影'],['arch','建築']];
 function hot(){$('hot').innerHTML=HOT.map(([k,n])=>`<button data-h="${k}" style="--c:${C[TM[k][1]][1]}" aria-label="看${n}類的活動">${n}</button>`).join('')}
@@ -266,7 +271,7 @@ $('hot').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.w='all';S
 hot();
 function hero(){hot();const t=today(),P=E.filter(e=>e.end>=t&&e.look),f=P.find(e=>e.pick&&e.feature)||P.find(e=>e.pick&&on(e,t,t))||P.find(e=>on(e,t,t))||P[0];$('hero').hidden=!f;if(!f)return;
  const g=TM[f.arts[0]][1],k=C[g],F=$('feat');F.style.cssText=`--c:${k[1]};--f:${k[2]}`;
- F.innerHTML=`${k[3]}<div><p>本週主打・${esc([f.city,f.venue].filter(Boolean).join(' '))}</p><h2>${esc(f.title)}</h2><p class="q">${esc(f.look)}</p><p>${f.start===f.end?md(f.start):md(f.start)+' 至 '+md(f.end)}・${esc(f.price)}</p><button data-o="${esc(f.id)}">更多資訊</button></div>`;
+ F.innerHTML=`${k[3]}<div><p>本週主打・${esc([f.city,f.venue].filter(Boolean).join(' '))}</p><h2>${esc(f.title)}</h2><p class="q">${esc(f.look)}</p><p>${f.start===f.end?md(f.start):md(f.start)+' 至 '+md(f.end)}${pr(f)?'・'+esc(pr(f)):''}</p><button data-o="${esc(f.id)}">更多資訊</button></div>`;
  const L=P.filter(e=>e!==f&&!e.openRun&&on(e,t,t)).sort((a,b)=>a.end<b.end?-1:1).slice(0,5);
  $('soonbox').innerHTML='<h2>快結束了</h2>'+L.map(e=>{const n=diff(t,e.end);return `<button data-o="${esc(e.id)}" style="--c:${C[TM[e.arts[0]][1]][1]}"><b>${n===0?'今天':n===1?'明天':'剩 '+n+' 天'}</b><span>${esc(e.title)}</span></button>`}).join('')}
 const go=()=>{S.n=48;draw()};
@@ -277,6 +282,8 @@ $('day').onclick=e=>{try{e.target.showPicker()}catch{}};$('day').onchange=e=>{S.
 $('city').onchange=e=>{S.city=e.target.value;go()};$('sort').onchange=e=>{S.sort=e.target.value;go()};
 $('free').onclick=()=>{S.free=!S.free;go()};$('fav').onclick=()=>{S.fav=!S.fav;if(S.fav){nav('all');S.w='all';S.day=$('day').value=''}go()};
 $('more').onclick=()=>{S.n+=48;draw()};
+$('ft').onclick=()=>$('ft').setAttribute('aria-expanded',$('fp').classList.toggle('open'));
+const mq=matchMedia('(max-width:560px)'),mv=()=>$(mq.matches?'tail':'hero').append($('soonbox'));mq.addEventListener('change',mv);mv();
 $('reset').onclick=()=>{if(!S.day&&(S.w==='weekend'||S.w==='soon')||S.day&&S.w!=='all')S.w='now';S.sort=$('sort').value='end';S.day=$('day').value='';S.q=$('q').value='';S.city=$('city').value='';S.form=$('form').value='';S.free=S.fav=false;go();$('when').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})};
 $('nonego').onclick=e=>{S.w='all';S.day=$('day').value='';if(e.target.dataset.r){if(!S.sub||E.some(e=>e.arts.includes(S.sub)))nav('all');else nav(TM[S.sub][1]);S.form=$('form').value='';S.free=S.fav=false;S.q=$('q').value='';S.city=$('city').value=''}go()};
 document.addEventListener('click',e=>{const f=e.target.closest('[data-f]'),o=e.target.closest('[data-o]');if(f)fav(f.dataset.f);else if(o)nav('e-'+o.dataset.o)});
