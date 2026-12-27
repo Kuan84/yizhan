@@ -82,7 +82,7 @@ h1{display:flex;align-items:center;gap:14px;font-size:30px;line-height:1;letter-
 <header class="band">
   <div class="top"><h1><svg width="50" height="50" viewBox="3 3 94 94" aria-hidden="true"><path d="M4.000 95V50.000A46.000 46.000 0 0 1 96.000 50.000V95H93.000V50.000A39.250 39.250 0 0 0 14.500 50.000V95Z" fill="#8a8a8a"></path><path d="M21.200 95V52.400A34.800 34.800 0 0 1 90.800 52.400V95H87.800V52.400A28.050 28.050 0 0 0 31.700 52.400V95Z" fill="#b2b2b2"></path><path d="M38.400 95V54.800A23.600 23.600 0 0 1 85.600 54.800V95H82.600V54.800A16.850 16.850 0 0 0 48.900 54.800V95Z" fill="#dadada"></path><path d="M55.600 95V57.200A12.400 12.400 0 0 1 80.400 57.200V95H77.400V57.200A5.650 5.650 0 0 0 66.100 57.200V95Z" fill="#ffffff"></path></svg>藝棧</h1></div>
   <div id="hot" role="group" aria-label="熱門類別"></div>
-  <div class="hero" id="hero"><article class="feat" id="feat"></article><section class="soon" id="soonbox"><h2>精選快結束了</h2></section></div>
+  <div class="hero" id="hero"><article class="feat" id="feat"></article><section class="soon" id="soonbox"><h2>快結束了</h2></section></div>
   <h2 class="lead" id="browse">依藝術類別逛</h2>
   <div class="posters" id="cats" role="group" aria-label="分類"></div>
 </header>
@@ -155,7 +155,7 @@ footer{background:var(--k);color:var(--w);padding-block:52px 40px}footer h2{font
 .ab{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:26px 36px}.ab div{border-top:1px solid #4a4a4a;padding-top:14px}.ab h3{margin:0 0 6px;font-size:17px}.ab p{font-size:15px;color:#cfcfcf}
 #stamp{margin-top:30px;font-size:14px;color:#a8a8a8}
 </style>
-<footer class="band" id="about"><h2>關於網站</h2><div class="ab"><div><h3>收錄</h3><p>台灣正在發生的藝術<br>7 大類、40 個子類</p></div><div><h3>精選</h3><p>看作品分量，不看人氣</p></div><div><h3>資料</h3><p>每週五更新，並非完整清單<br>出發前請查官方公告</p></div><div><h3>收藏</h3><p>不用登入，只存在這個瀏覽器</p></div></div><p id="stamp"></p></footer>
+<footer class="band" id="about"><h2>關於網站</h2><div class="ab"><div><h3>收錄</h3><p>台灣正在發生的藝術<br>7 大類、40 個子類</p></div><div><h3>精選</h3><p>每次七檔<br>看作品分量，不看人氣</p></div><div><h3>資料</h3><p>每週五更新，並非完整清單<br>出發前請查官方公告</p></div><div><h3>收藏</h3><p>不用登入，只存在這個瀏覽器</p></div></div><p id="stamp"></p></footer>
 
 <style>
 dialog{border:0;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32px);background:var(--bg);color:var(--ink);overflow:auto}
@@ -264,11 +264,11 @@ const HOT=[['paint','繪畫'],['music','音樂'],['film','電影'],['fashion','�
 function hot(){$('hot').innerHTML=HOT.map(([k,n])=>`<button data-h="${k}" style="--c:${C[TM[k][1]][1]}" aria-label="看${n}類的活動">${n}</button>`).join('')}
 $('hot').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.w='all';S.day=$('day').value='';S.q=$('q').value='';S.city=$('city').value='';S.form=$('form').value='';S.free=S.fav=false;jump=true;nav(b.dataset.h)};
 hot();
-function hero(){hot();const t=today(),P=E.filter(e=>e.pick&&e.end>=t&&e.look),f=P.find(e=>e.feature)||P.find(e=>on(e,t,t))||P[0];$('hero').hidden=!f;if(!f)return;
+function hero(){hot();const t=today(),P=E.filter(e=>e.end>=t&&e.look),f=P.find(e=>e.pick&&e.feature)||P.find(e=>e.pick&&on(e,t,t))||P.find(e=>on(e,t,t))||P[0];$('hero').hidden=!f;if(!f)return;
  const g=TM[f.arts[0]][1],k=C[g],F=$('feat');F.style.cssText=`--c:${k[1]};--f:${k[2]}`;
  F.innerHTML=`${k[3]}<div><p>本週主打・${esc([f.city,f.venue].filter(Boolean).join(' '))}</p><h2>${esc(f.title)}</h2><p class="q">${esc(f.look)}</p><p>${f.start===f.end?md(f.start):md(f.start)+' 至 '+md(f.end)}・${esc(f.price)}</p><button data-o="${esc(f.id)}">更多資訊</button></div>`;
  const L=P.filter(e=>e!==f&&!e.openRun&&on(e,t,t)).sort((a,b)=>a.end<b.end?-1:1).slice(0,5);
- $('soonbox').innerHTML='<h2>精選快結束了</h2>'+L.map(e=>{const n=diff(t,e.end);return `<button data-o="${esc(e.id)}" style="--c:${C[TM[e.arts[0]][1]][1]}"><b>${n===0?'今天':n===1?'明天':'剩 '+n+' 天'}</b><span>${esc(e.title)}</span></button>`}).join('')}
+ $('soonbox').innerHTML='<h2>快結束了</h2>'+L.map(e=>{const n=diff(t,e.end);return `<button data-o="${esc(e.id)}" style="--c:${C[TM[e.arts[0]][1]][1]}"><b>${n===0?'今天':n===1?'明天':'剩 '+n+' 天'}</b><span>${esc(e.title)}</span></button>`}).join('')}
 const go=()=>{S.n=48;draw()};
 $('cats').onclick=e=>{const b=e.target.closest('button');if(b)nav(b.dataset.c)};
 $('subs').onclick=e=>{const b=e.target.closest('button');if(b)nav(b.dataset.s&&b.dataset.s!==S.sub?b.dataset.s:S.cat)};$('form').onchange=e=>{S.form=e.target.value;go()};
