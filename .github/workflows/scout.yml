@@ -1,6 +1,7 @@
 name: 抓漏名單
 on:
-  # 每週排程先關閉：GitHub 的主機連不上文化部伺服器（2026-12-28 測試逾時）
+  schedule:
+    - cron: '17 18 * * 4'   # 台北時間每週五 02:17，在每週更新之前。文化部伺服器偶爾連不上，程式會重試
   workflow_dispatch:
   push:
     branches: [main]
@@ -11,7 +12,7 @@ concurrency: scout
 jobs:
   scout:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/scout.py events.json /tmp/candidates.json

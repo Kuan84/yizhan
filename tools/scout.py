@@ -33,12 +33,12 @@ def day(s):
     m = re.match(r'(\d{4})\D(\d{1,2})\D(\d{1,2})', s or '')
     return '%s-%02d-%02d' % (m[1], int(m[2]), int(m[3])) if m else ''
 def fetch():
-    for i in range(3):
+    for i in range(6):
         try:
             q = urllib.request.Request(URL, headers={'User-Agent': 'yizhan-scout (+https://kuan84.github.io/yizhan/)'})
-            with urllib.request.urlopen(q, timeout=90) as r: return json.loads(r.read().decode('utf-8-sig'), strict=False)
+            with urllib.request.urlopen(q, timeout=60) as r: return json.loads(r.read().decode('utf-8-sig'), strict=False)
         except Exception as e:
-            err = e; time.sleep(20)
+            err = e; time.sleep(45)
     raise err
 
 def main(src, out):
@@ -57,17 +57,17 @@ def main(src, out):
         n['inDate'] += 1
         info = d.get('showInfo') or []
         place = ' '.join(dict.fromkeys(str(x.get('locationName') or '') for x in info[:5])).strip()
-        if not V.search((place + ' ' + str(d.get('masterUnit') or '')).replace('台', '臺')): continue
-        n['mainVenue'] += 1
+        main = bool(V.search((place + ' ' + str(d.get('masterUnit') or '')).replace('台', '臺')))
+        n['mainVenue'] += main
         title = re.sub(r'\s+', ' ', str(d.get('title') or '')).strip()
         if K.search(title): n['skipped'] += 1; continue
         if any(same(title, x['title']) for x in have): n['have'] += 1; continue
         if (int(e[:4]) - int(s[:4])) >= 3: n['permanent'] += 1; continue
         if any(same(title, x['title']) and x['end'] == e for x in L): continue
-        L.append({'title': title[:60], 'venue': place[:40], 'start': s, 'end': e,
+        L.append({'main': main, 'title': title[:60], 'venue': place[:40], 'start': s, 'end': e,
                   'price': str((info[0].get('price') if info else '') or '')[:40],
                   'url': str(d.get('sourceWebPromote') or '')[:200], 'from': str(d.get('sourceWebName') or '')[:20]})
-    L.sort(key=lambda x: (x['venue'], x['end']))
+    L.sort(key=lambda x: (not x['main'], x['venue'], x['end']))
     n['found'] = len(L)
     res.update(stats=dict(n), list=L[:MAX])
     with open(out, 'w', encoding='utf-8') as f:
