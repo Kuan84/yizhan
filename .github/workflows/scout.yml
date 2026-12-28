@@ -1,7 +1,6 @@
 name: 抓漏名單
 on:
-  schedule:
-    - cron: '17 18 * * 4'   # 台北時間每週五 02:17，在每週更新之前
+  # 每週排程先關閉：GitHub 的主機連不上文化部伺服器（2026-12-28 測試逾時）
   workflow_dispatch:
   push:
     branches: [main]
