@@ -252,9 +252,9 @@ const when=(e,t)=>{const b=d=>`<b>${md(d)}</b>`,s=next(e,t),n=diff(t,e.end);if(e
  return s>t?b(s)+'<i>至</i>'+b(e.end):(n>14?'<i>至</i>':`<i class="u">${n>1?`剩 ${n} 天`:n?'明天結束':'今天結束'}</i>`)+b(e.end)};
 function card(e,t,w){const f=favs.has(e.id);
  return `<article class="tk" style="${sty(e)}"><div class="dt">${when(e,t)}<em>${labs(e)}</em></div><div class="bd"><h2><button data-o="${esc(e.id)}">${esc(e.title)}</button></h2><p>${esc([e.city,e.venue].filter(Boolean).join('・'))}</p>${w&&e.look?`<p class="wy">${esc(e.look)}</p>`:e.desc?`<p class="lk">${esc(e.desc)}</p>`:''}${pr(e)?`<p class="pr">${esc(pr(e))}</p>`:""}</div><button class="hb" data-f="${esc(e.id)}" aria-pressed="${f}" aria-label="收藏 ${esc(e.title)}">${heart}</button></article>`}
-function subs(cnt){const hid=a=>!S.wm&&!S.day&&S.w==='now'&&LIVE.includes(a);const g=C[S.cat],box=$('subs');box.hidden=!g[4];if(!g[4]){box.innerHTML='';return}
+function subs(cnt){const g=C[S.cat],box=$('subs');box.hidden=!g[4];if(!g[4]){box.innerHTML='';return}
  box.style.cssText=`--c:${g[1]};--f:${g[2]}`;const f=document.activeElement?.dataset?.s;
- box.innerHTML=`<h2 class="vh">${g[4]}</h2><div class="chips" role="group" aria-label="${g[4]}子類"><button data-s="" aria-pressed="${!S.sub}">全部<b>${loaded?cnt[S.cat]||0:''}</b></button>${T.filter(t=>t[1]===S.cat).map(t=>`<button data-s="${t[0]}" aria-pressed="${S.sub===t[0]}" class="${cnt['_'+t[0]]||hid(t[0])?'':'z'}">${t[2]}${hid(t[0])?'':`<b>${loaded?cnt['_'+t[0]]||0:''}</b>`}</button>`).join('')}</div>${S.sub?`<p>${TM[S.sub][3]}</p>`:''}`;
+ box.innerHTML=`<h2 class="vh">${g[4]}</h2><div class="chips" role="group" aria-label="${g[4]}子類"><button data-s="" aria-pressed="${!S.sub}">全部<b>${loaded?cnt[S.cat]||0:''}</b></button>${T.filter(t=>t[1]===S.cat).map(t=>`<button data-s="${t[0]}" aria-pressed="${S.sub===t[0]}" class="${cnt['_'+t[0]]||LIVE.includes(t[0])?'':'z'}">${t[2]}<b>${loaded?cnt['_'+t[0]]||0:''}</b></button>`).join('')}</div>${S.sub?`<p>${TM[S.sub][3]}</p>`:''}`;
  if(f!=null)box.querySelector(`[data-s="${f}"]`)?.focus()}
 function saved(t){const L=[...favs].map(id=>E.find(e=>e.id===id)).filter(e=>e&&e.end>=t),x=!!L.length;
  $('favbox').hidden=!x;if(!x)$('favt').setAttribute('aria-expanded',false);const op=$('favt').getAttribute('aria-expanded')==='true';
