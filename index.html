@@ -268,8 +268,8 @@ let jump=false;
 function route(){const k=decodeURIComponent(location.hash.slice(1));
  if(k.startsWith('e-')){if(loaded)open(k.slice(2));return}
  if($('dlg').open)$('dlg').close();
- const was=S.cat+S.sub;if(TM[k]){S.sub=k;S.cat=TM[k][1]}else if(C[k]){S.cat=k;S.sub=''}else return;
- if(was!==S.cat+S.sub)S.n=48;draw();{const c=$('cats'),b=c.querySelector('[aria-pressed=true]');if(b&&c.scrollWidth>c.clientWidth)c.scrollLeft=b.offsetLeft-c.offsetLeft-20}if(jump){jump=false;$(S.sub?'subs':'browse').scrollIntoView()}}
+ const was=S.cat+S.sub,wc=S.cat;if(TM[k]){S.sub=k;S.cat=TM[k][1]}else if(C[k]){S.cat=k;S.sub=''}else return;
+ if(was!==S.cat+S.sub)S.n=48;if(wc!==S.cat||jump)$('favt').setAttribute('aria-expanded',false);draw();{const c=$('cats'),b=c.querySelector('[aria-pressed=true]');if(b&&c.scrollWidth>c.clientWidth)c.scrollLeft=b.offsetLeft-c.offsetLeft-20}if(jump){jump=false;$(S.sub?'subs':'browse').scrollIntoView()}}
 addEventListener('hashchange',route);
 const HOT=[['film','電影'],['music','音樂'],['paint','繪畫'],['fashion','時裝']];
 function hot(){$('hot').innerHTML=HOT.map(([k,n])=>`<button data-h="${k}" style="--c:${C[TM[k][1]][1]}" aria-label="看${n}類的活動">${n}</button>`).join('')}
