@@ -82,7 +82,7 @@ h1{display:flex;align-items:center;gap:14px;font-size:30px;line-height:1;letter-
 <header class="band">
   <div class="top"><h1><a id="home" href="#pick" title="回到精選七檔"><svg width="50" height="50" viewBox="3 3 94 94" aria-hidden="true"><path d="M4.000 95V50.000A46.000 46.000 0 0 1 96.000 50.000V95H93.000V50.000A39.250 39.250 0 0 0 14.500 50.000V95Z" fill="#8a8a8a"></path><path d="M21.200 95V52.400A34.800 34.800 0 0 1 90.800 52.400V95H87.800V52.400A28.050 28.050 0 0 0 31.700 52.400V95Z" fill="#b2b2b2"></path><path d="M38.400 95V54.800A23.600 23.600 0 0 1 85.600 54.800V95H82.600V54.800A16.850 16.850 0 0 0 48.900 54.800V95Z" fill="#dadada"></path><path d="M55.600 95V57.200A12.400 12.400 0 0 1 80.400 57.200V95H77.400V57.200A5.650 5.650 0 0 0 66.100 57.200V95Z" fill="#ffffff"></path></svg>藝棧</a></h1><div id="hot" role="group" aria-label="熱門類別"></div></div>
   <div class="hero" id="hero"><article class="feat" id="feat"></article><section class="soon" id="soonbox"><h2>快結束了</h2></section></div>
-  <h2 class="lead" id="browse">依藝術類別逛</h2>
+  <h2 class="lead vh" id="browse">依藝術類別逛</h2>
   <div class="posters" id="cats" role="group" aria-label="分類"></div>
 </header>
 <section class="band" id="favbox" aria-label="我的收藏" hidden><button id="favt" aria-expanded="false" aria-controls="favl">我的收藏<b></b></button><div id="favl" class="grid" hidden></div></section>
@@ -135,6 +135,9 @@ h1 a{display:flex;align-items:center;gap:inherit;color:inherit;text-decoration:n
 footer#about{padding-block:46px 42px}#about .fa{font:600 20px/1.6 var(--serif);color:#fff}#about .fb{display:flex;justify-content:space-between;align-items:flex-end;gap:8px 30px;margin-top:10px;font-size:15px;line-height:1.85;color:#b4b4b4}#about .fb p{margin:0;color:inherit;font-size:inherit}#about #stamp{white-space:nowrap}
 @media(max-width:560px){footer#about{padding-block:36px 32px}#about .fa{font-size:18px}#about .fb{display:block;font-size:14px}#about #stamp{margin-top:12px}}
 .vh{position:absolute!important;width:1px;height:1px;padding:0!important;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#sum.vh~main #list:not(.pk){padding-top:22px}
+header{position:relative}#subs{position:relative;padding-top:24px}
+@media(min-width:561px) and (max-width:680px){#when{gap:0 22px}#ft{margin-left:20px;padding-left:20px}}
+@media(max-width:370px){#when{gap:0 5px}#when button{font-size:16.5px}}
 .tog{min-height:44px;padding:0 22px;border:1px solid var(--ink);background:none}.tog:hover{background:var(--ink);color:var(--bg)}
 #sum{padding-block:18px 14px;color:var(--soft);font-size:15px}
 @media(max-width:900px){.flt{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 26px}.fd.wide{grid-column:1/-1}}
@@ -142,7 +145,7 @@ footer#about{padding-block:46px 42px}#about .fa{font:600 20px/1.6 var(--serif);c
 </style>
 <section class="band tools" aria-label="篩選">
   <div class="seg" id="when" role="group" aria-label="時間">
-    <button data-w="now">現在展出</button><button data-w="weekend">本週末</button><button data-w="soon">即將登場</button><button data-w="all">全部</button></div>
+    <button data-w="now">現在展出</button><button data-w="weekend">本週末</button><button data-w="soon">即將登場</button><button data-w="all">不限時間</button></div>
   <button id="ft" aria-expanded="false" aria-controls="fp">篩選</button>
   <div id="fp"><div class="flt">
     <label class="fd wide"><span>搜尋</span><input id="q" type="search" placeholder="名稱、場地或內容"></label>
@@ -173,7 +176,7 @@ footer#about{padding-block:46px 42px}#about .fa{font:600 20px/1.6 var(--serif);c
 <main>
   <h2 class="band" id="rest" hidden></h2>
   <div class="band" id="list"></div>
-  <div class="band" id="none" hidden><p id="nonet"></p><button class="tog" id="nonego">全部日期</button></div>
+  <div class="band" id="none" hidden><p id="nonet"></p><button class="tog" id="nonego">不限時間</button></div>
   <div class="band"><button class="tog" id="more" hidden>顯示更多</button></div>
 </main>
 <style>
@@ -251,7 +254,7 @@ function card(e,t,w){const f=favs.has(e.id);
  return `<article class="tk" style="${sty(e)}"><div class="dt">${when(e,t)}<em>${labs(e)}</em></div><div class="bd"><h2><button data-o="${esc(e.id)}">${esc(e.title)}</button></h2><p>${esc([e.city,e.venue].filter(Boolean).join('・'))}</p>${w&&e.look?`<p class="wy">${esc(e.look)}</p>`:e.desc?`<p class="lk">${esc(e.desc)}</p>`:''}${pr(e)?`<p class="pr">${esc(pr(e))}</p>`:""}</div><button class="hb" data-f="${esc(e.id)}" aria-pressed="${f}" aria-label="收藏 ${esc(e.title)}">${heart}</button></article>`}
 function subs(cnt){const g=C[S.cat],box=$('subs');box.hidden=!g[4];if(!g[4]){box.innerHTML='';return}
  box.style.cssText=`--c:${g[1]};--f:${g[2]}`;const f=document.activeElement?.dataset?.s;
- box.innerHTML=`<h2>${g[4]}</h2><div class="chips" role="group" aria-label="${g[4]}子類"><button data-s="" aria-pressed="${!S.sub}">全部<b>${loaded?cnt[S.cat]||0:''}</b></button>${T.filter(t=>t[1]===S.cat).map(t=>`<button data-s="${t[0]}" aria-pressed="${S.sub===t[0]}" class="${cnt['_'+t[0]]?'':'z'}">${t[2]}<b>${loaded?cnt['_'+t[0]]||0:''}</b></button>`).join('')}</div>${S.sub?`<p>${TM[S.sub][3]}</p>`:''}`;
+ box.innerHTML=`<h2 class="vh">${g[4]}</h2><div class="chips" role="group" aria-label="${g[4]}子類"><button data-s="" aria-pressed="${!S.sub}">全部<b>${loaded?cnt[S.cat]||0:''}</b></button>${T.filter(t=>t[1]===S.cat).map(t=>`<button data-s="${t[0]}" aria-pressed="${S.sub===t[0]}" class="${cnt['_'+t[0]]?'':'z'}">${t[2]}<b>${loaded?cnt['_'+t[0]]||0:''}</b></button>`).join('')}</div>${S.sub?`<p>${TM[S.sub][3]}</p>`:''}`;
  if(f!=null)box.querySelector(`[data-s="${f}"]`)?.focus()}
 function saved(t){const L=[...favs].map(id=>E.find(e=>e.id===id)).filter(e=>e&&e.end>=t),x=!!L.length;
  $('favbox').hidden=!x;if(!x)$('favt').setAttribute('aria-expanded',false);const op=$('favt').getAttribute('aria-expanded')==='true';
@@ -271,7 +274,7 @@ function draw(){
  $('none').hidden=!loaded||L.length>0;
  if(loaded&&!L.length){const n=E.filter(e=>base(e,t,true)&&(isCat(e))).length,all=S.w==='all'&&!S.day;
   $('nonet').textContent=!E.length?'還沒有資料，下一次更新後會出現在這裡。':n&&!all?`這個時間沒有符合的活動，其他日期有 ${n} 檔。`:S.sub&&!E.some(e=>e.arts.includes(S.sub))?`目前找不到「${TM[S.sub][2]}」有明確日期的公開展演。每週更新時會再找。`:'沒有符合條件的活動。';
-  $('nonego').hidden=!E.length;$('nonego').textContent=n&&!all?'全部日期':'清除篩選';$('nonego').dataset.r=n&&!all?'':'1'}
+  $('nonego').hidden=!E.length;$('nonego').textContent=n&&!all?'不限時間':'清除篩選';$('nonego').dataset.r=n&&!all?'':'1'}
 }
 function stamp(){if(!meta?.updatedAt)return;const d=new Date(meta.updatedAt),old=Date.now()-d>10*864e5;
  $('stamp').textContent=(old?'資料可能過期，':'')+'上次更新 '+new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(d)}
