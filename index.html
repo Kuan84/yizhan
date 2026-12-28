@@ -131,6 +131,8 @@ h1 a{display:flex;align-items:center;gap:inherit;color:inherit;text-decoration:n
 .bd p{margin-right:-30px}.bd p.lk{max-width:18.5em;-webkit-line-clamp:3}
 .db>p{color:var(--soft)}.db .look{background:none;padding:0;margin:0 0 26px}.db .look b{display:block;font:400 14px/1.4 "Noto Sans TC",sans-serif;color:var(--soft)}.db .look p{margin-top:8px;font:500 20px/1.75 var(--serif);color:var(--ink)}
 @media(max-width:560px){.db .look p{font-size:18px}}
+footer#about{padding-block:46px 42px}#about .fa{font:600 20px/1.6 var(--serif);color:#fff}#about .fb{display:flex;justify-content:space-between;align-items:flex-end;gap:8px 30px;margin-top:10px;font-size:15px;line-height:1.85;color:#b4b4b4}#about .fb p{margin:0;color:inherit;font-size:inherit}#about #stamp{white-space:nowrap}
+@media(max-width:560px){footer#about{padding-block:36px 32px}#about .fa{font-size:18px}#about .fb{display:block;font-size:14px}#about #stamp{margin-top:12px}}
 .tog{min-height:44px;padding:0 22px;border:1px solid var(--ink);background:none}.tog:hover{background:var(--ink);color:var(--bg)}
 #sum{padding-block:18px 14px;color:var(--soft);font-size:15px}
 @media(max-width:900px){.flt{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 26px}.fd.wide{grid-column:1/-1}}
@@ -178,7 +180,7 @@ footer{background:var(--k);color:var(--w);padding-block:52px 40px}footer h2{font
 #stamp{margin-top:30px;font-size:14px;color:#a8a8a8}
 </style>
 <section class="band" id="tail"></section>
-<footer class="band" id="about"><h2>關於網站</h2><div class="ab"><div><h3>收錄</h3><p>台灣正在發生的藝術<br>7 大類、40 個子類</p></div><div><h3>精選</h3><p>每週七檔<br>看作品分量，不看人氣</p></div><div><h3>資料</h3><p>每週五更新，並非完整清單<br>出發前請查官方公告</p></div><div><h3>收藏</h3><p>不用登入，只存在這個瀏覽器</p></div></div><p id="stamp"></p></footer>
+<footer class="band" id="about" aria-label="關於網站"><p class="fa">每週七檔精選，看作品分量，不看人氣。</p><div class="fb"><p>每週五更新，並非完整清單，出發前請查官方公告。<br>收藏不用登入，只存在這個瀏覽器。</p><p id="stamp"></p></div></footer>
 
 <style>
 dialog{border:0;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32px);background:var(--bg);color:var(--ink);overflow:auto}
