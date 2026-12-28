@@ -1,0 +1,28 @@
+name: 抓漏名單
+on:
+  schedule:
+    - cron: '17 18 * * 4'   # 台北時間每週五 02:17，在每週更新之前
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/scout.py', '.github/workflows/scout.yml']
+permissions:
+  contents: write
+concurrency: scout
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/scout.py events.json /tmp/candidates.json
+      - name: 存到 scout 分支（不影響網站）
+        run: |
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git checkout --orphan scout-new
+          git rm -rfq .
+          cp /tmp/candidates.json candidates.json
+          git add candidates.json
+          git commit -qm "抓漏名單"
+          git push -f origin HEAD:scout
