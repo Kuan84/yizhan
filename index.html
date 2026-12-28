@@ -230,7 +230,7 @@ function subs(cnt){const g=C[S.cat],box=$('subs');box.hidden=!g[4];if(!g[4]){box
  box.style.cssText=`--c:${g[1]};--f:${g[2]}`;const f=document.activeElement?.dataset?.s;
  box.innerHTML=`<h2>${g[4]}</h2><div class="chips" role="group" aria-label="${g[4]}子類"><button data-s="" aria-pressed="${!S.sub}">全部<b>${loaded?cnt[S.cat]||0:''}</b></button>${T.filter(t=>t[1]===S.cat).map(t=>`<button data-s="${t[0]}" aria-pressed="${S.sub===t[0]}" class="${cnt['_'+t[0]]?'':'z'}">${t[2]}<b>${loaded?cnt['_'+t[0]]||0:''}</b></button>`).join('')}</div>${S.sub?`<p>${TM[S.sub][3]}</p>`:''}`;
  if(f!=null)box.querySelector(`[data-s="${f}"]`)?.focus()}
-function saved(t){const L=E.filter(e=>favs.has(e.id)&&e.end>=t).sort((a,b)=>a.end<b.end?-1:a.end>b.end?1:a.id<b.id?-1:1),x=!!L.length;
+function saved(t){const L=[...favs].map(id=>E.find(e=>e.id===id)).filter(e=>e&&e.end>=t),x=!!L.length;
  $('favbox').hidden=!x;if(!x)$('favt').setAttribute('aria-expanded',false);const op=$('favt').getAttribute('aria-expanded')==='true';
  $('favt').querySelector('b').textContent=L.length;$('favl').hidden=!op;$('favl').innerHTML=op?L.map(e=>card(e,t)).join(''):''}
 function draw(){
