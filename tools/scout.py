@@ -1,7 +1,8 @@
 """抓漏：從文化部「展覽資訊」開放資料（data.gov.tw/dataset/6012，政府資料開放授權條款第1版）
 找出主要場館有、藝棧還沒收的展覽，輸出精簡名單。只用標準函式庫。
+已看過但決定不收的展覽記在 tools/scout_skip.txt（一行一個名稱），不會再出現。
 用法：python tools/scout.py events.json 輸出.json"""
-import json, re, sys, time, unicodedata, urllib.request
+import json, os, re, sys, time, unicodedata, urllib.request
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 
@@ -49,6 +50,8 @@ def main(src, out):
     except Exception as e:
         res['error'] = f'{type(e).__name__}: {e}'[:300]; json.dump(res, open(out, 'w'), ensure_ascii=False); print(res); return
     have = [e for e in json.load(open(src, encoding='utf-8')) if e.get('title')]
+    skip = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scout_skip.txt')
+    seen = {norm(x) for x in open(skip, encoding='utf-8')} if os.path.exists(skip) else set()
     V, K = re.compile(VENUES.replace('台', '臺')), re.compile(SKIP)
     n, L = Counter(total=len(data)), []
     for d in data:
@@ -62,6 +65,7 @@ def main(src, out):
         title = re.sub(r'\s+', ' ', str(d.get('title') or '')).strip()
         if K.search(title): n['skipped'] += 1; continue
         if any(same(title, x['title']) for x in have): n['have'] += 1; continue
+        if norm(title[:60]) in seen: n['seen'] += 1; continue
         if (int(e[:4]) - int(s[:4])) >= 3: n['permanent'] += 1; continue
         if any(same(title, x['title']) and x['end'] == e for x in L): continue
         L.append({'main': main, 'title': title[:60], 'venue': place[:40], 'start': s, 'end': e,
