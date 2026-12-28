@@ -118,6 +118,11 @@ h1{display:flex;align-items:center;gap:14px;font-size:30px;line-height:1;letter-
 .tk{height:14.25rem;overflow:hidden}.bd{min-width:0}.bd h2{flex:none}.tk .bd h2 button{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.bd p{flex:none}.bd .lk{max-width:17em}.bd p:not(.lk){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main{overflow-anchor:none}#favbox{padding-top:14px}#favt{display:flex;align-items:center;width:100%;min-height:56px;padding:0;border:0;border-bottom:1px solid var(--line);background:none;font:600 19px/1.3 var(--serif);text-align:left}#favt:hover{border-color:var(--ink)}#favt b{margin-left:10px;font:400 14px/1 "Noto Sans TC",sans-serif;color:var(--soft)}#favt::after{content:"";margin-left:auto;margin-right:4px;margin-top:-5px;width:8px;height:8px;border:solid var(--ink);border-width:0 1.3px 1.3px 0;transform:rotate(45deg)}#favt[aria-expanded=true]::after{transform:rotate(225deg);margin-top:5px}#favt[aria-expanded=true]{border-color:transparent}#favl{padding:6px 0 0;border-bottom:1px solid var(--line)}@media(min-width:561px){#favt::after{margin-left:16px}}
 .tk .dt em{padding-right:0;font-size:12.5px;line-height:1.5}.dt em span{display:block;white-space:nowrap}
+.feat{position:relative}.feat .hb{position:absolute;right:12px;top:14px;width:44px;height:44px;min-height:0;margin:0;padding:0;border:0;background:none;display:grid;place-items:center}.feat .hb:hover{background:none;color:inherit}.feat .hb svg{float:none;width:22px;height:22px;margin:0;fill:none;stroke:#555;stroke-width:1.5}.feat .hb[aria-pressed=true] svg{fill:#141414;stroke:#141414}.feat .hb:hover svg{stroke:#141414}
+.feat .tag{display:flex;align-items:center;gap:12px;font:600 16px/1.4 var(--serif);color:#141414;padding-right:36px}.feat .tag i{width:1px;height:14px;background:#8a8a8a}
+#rest{font-size:20px;line-height:1.5;padding-top:32px}#rest:not([hidden])+#list.pk{padding-top:16px}
+#list.pk{grid-auto-rows:1fr}#list.pk .tk{height:auto;min-height:18rem}.bd p.wy{font:500 16px/1.75 var(--serif);color:var(--ink);white-space:normal;margin-block:6px 10px;margin-right:-18px}
+@media(max-width:560px){#rest{padding-top:24px}.feat .hb{right:4px;top:6px}.feat .tag{gap:9px;font-size:15px}}
 .tog{min-height:44px;padding:0 22px;border:1px solid var(--ink);background:none}.tog:hover{background:var(--ink);color:var(--bg)}
 #sum{padding-block:18px 14px;color:var(--soft);font-size:15px}
 @media(max-width:900px){.flt{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 26px}.fd.wide{grid-column:1/-1}}
@@ -154,6 +159,7 @@ main{overflow-anchor:none}#favbox{padding-top:14px}#favt{display:flex;align-item
 #more{margin-bottom:44px}
 </style>
 <main>
+  <h2 class="band" id="rest" hidden></h2>
   <div class="band" id="list"></div>
   <div class="band" id="none" hidden><p id="nonet"></p><button class="tog" id="nonego">全部日期</button></div>
   <div class="band"><button class="tog" id="more" hidden>顯示更多</button></div>
@@ -226,8 +232,8 @@ function left(e,t){if(next(e,t)>t){const n=diff(t,next(e,t)),v=e.cat==='film'?'�
 const heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.9a4.6 4.6 0 0 1 8.500 2.400c0 6.100-8.500 11.200-8.500 11.200z"/></svg>';
 const sty=e=>{const G=[...new Set(e.arts.map(a=>TM[a][1]))].map(g=>C[g][1]),k=C[TM[e.arts[0]][1]];return `--c:${k[1]};--f:${k[2]}`+(G.length>1?`;border-image:linear-gradient(90deg,${G.map((c,i)=>`${c} ${100*i/G.length}% ${100*(i+1)/G.length}%`).join(',')}) 1`:'')};
 const labs=e=>{const a=e.arts.slice(0,3);if(S.sub&&e.arts.includes(S.sub)&&!a.includes(S.sub))a[2]=S.sub;return a.map(x=>`<span>${TM[x][2]}</span>`).join('')};
-function card(e,t){const l=left(e,t),one=e.start===e.end||e.openRun,f=favs.has(e.id);
- return `<article class="tk" style="${sty(e)}"><div class="dt">${!one&&e.start<=t?'':`<b>${md(e.start)}</b>`}${one?`<i>${e.openRun?(e.cat==='film'?'上映':'起'):'週'+wd(e.start)}</i>`:`<i>至</i><b>${md(e.end)}</b>`}<em>${labs(e)}</em></div><div class="bd"><h2><button data-o="${esc(e.id)}">${esc(e.title)}</button></h2><p>${esc([e.city,e.venue].filter(Boolean).join('・'))}</p>${l?`<p class="left">${l}</p>`:''}${e.desc?`<p class="lk">${esc(e.desc)}</p>`:''}${pr(e)?`<p class="pr">${esc(pr(e))}</p>`:""}</div><button class="hb" data-f="${esc(e.id)}" aria-pressed="${f}" aria-label="收藏 ${esc(e.title)}">${heart}</button></article>`}
+function card(e,t,w){const l=left(e,t),one=e.start===e.end||e.openRun,f=favs.has(e.id);
+ return `<article class="tk" style="${sty(e)}"><div class="dt">${!one&&e.start<=t?'':`<b>${md(e.start)}</b>`}${one?`<i>${e.openRun?(e.cat==='film'?'上映':'起'):'週'+wd(e.start)}</i>`:`<i>至</i><b>${md(e.end)}</b>`}<em>${labs(e)}</em></div><div class="bd"><h2><button data-o="${esc(e.id)}">${esc(e.title)}</button></h2><p>${esc([e.city,e.venue].filter(Boolean).join('・'))}</p>${l?`<p class="left">${l}</p>`:''}${w&&e.look?`<p class="wy">${esc(e.look)}</p>`:e.desc?`<p class="lk">${esc(e.desc)}</p>`:''}${pr(e)?`<p class="pr">${esc(pr(e))}</p>`:""}</div><button class="hb" data-f="${esc(e.id)}" aria-pressed="${f}" aria-label="收藏 ${esc(e.title)}">${heart}</button></article>`}
 function subs(cnt){const g=C[S.cat],box=$('subs');box.hidden=!g[4];if(!g[4]){box.innerHTML='';return}
  box.style.cssText=`--c:${g[1]};--f:${g[2]}`;const f=document.activeElement?.dataset?.s;
  box.innerHTML=`<h2>${g[4]}</h2><div class="chips" role="group" aria-label="${g[4]}子類"><button data-s="" aria-pressed="${!S.sub}">全部<b>${loaded?cnt[S.cat]||0:''}</b></button>${T.filter(t=>t[1]===S.cat).map(t=>`<button data-s="${t[0]}" aria-pressed="${S.sub===t[0]}" class="${cnt['_'+t[0]]?'':'z'}">${t[2]}<b>${loaded?cnt['_'+t[0]]||0:''}</b></button>`).join('')}</div>${S.sub?`<p>${TM[S.sub][3]}</p>`:''}`;
@@ -241,11 +247,11 @@ function draw(){
  for(const b of $('when').children)b.setAttribute('aria-pressed',!S.day&&b.dataset.w===S.w);
  $('free').setAttribute('aria-pressed',S.free);
  const nf=[S.q.trim(),S.city,S.form,S.free,S.day||S.w==='weekend'||S.w==='soon'].filter(Boolean).length;$('dayt').textContent=S.day?md(S.day)+'（'+wd(S.day)+'）':'不限日期';for(const [i,v] of [['q',S.q.trim()],['day',S.day],['city',S.city],['form',S.form]])$(i).parentNode.classList.toggle('set',!!v);{const k=[S.q.trim(),S.city,S.form,S.free,S.day].filter(Boolean).length;$('ft').textContent=k?`篩選（${k}）`:'篩選'}$('reset').disabled=!nf;$('reset').textContent=nf?`重設（${nf}）`:'重設';
- const L=pk?P7:pool.filter(e=>isCat(e)),k={end:(a,b)=>a.end<b.end?-1:a.end>b.end?1:0,start:(a,b)=>next(a,t)<next(b,t)?-1:1,new:(a,b)=>a.start>b.start?-1:1}[pk?'end':S.sort];
+ const top=pk&&star(t),L=pk?P7.filter(e=>e!==top):pool.filter(e=>isCat(e)),k={end:(a,b)=>a.end<b.end?-1:a.end>b.end?1:0,start:(a,b)=>next(a,t)<next(b,t)?-1:1,new:(a,b)=>a.start>b.start?-1:1}[pk?'end':S.sort];
  L.sort((a,b)=>k(a,b)||(a.id<b.id?-1:1));
  const wh=S.day?full(S.day):{now:'今天 '+full(t),weekend:'本週末 '+[...new Set(weekend(t))].map(md).join('、'),soon:'今天之後開始',all:'所有未結束'}[S.w];
  $('sum').textContent=err||(!loaded?(slow?'連線比較慢，資料還在讀取…':'正在讀取展演資料…'):`${wh}，${S.cat==='all'?'所有分類':S.sub?TM[S.sub][2]:C[S.cat][4]||C[S.cat][0]}共 ${L.length} 檔`);
- $('list').innerHTML=L.slice(0,S.n).map(e=>card(e,t)).join('');$('more').hidden=L.length<=S.n;
+ $('rest').hidden=!top||!L.length;$('rest').textContent=`另外${'零一二三四五六七八九'[L.length]||L.length}檔`;$('list').innerHTML=L.slice(0,S.n).map(e=>card(e,t,pk)).join('');$('more').hidden=L.length<=S.n;
  $('none').hidden=!loaded||L.length>0;
  if(loaded&&!L.length){const n=E.filter(e=>base(e,t,true)&&(isCat(e))).length,all=S.w==='all'&&!S.day;
   $('nonet').textContent=!E.length?'還沒有資料，下一次更新後會出現在這裡。':n&&!all?`這個時間沒有符合的活動，其他日期有 ${n} 檔。`:S.sub&&!E.some(e=>e.arts.includes(S.sub))?`目前找不到「${TM[S.sub][2]}」有明確日期的公開展演。每週更新時會再找。`:'沒有符合條件的活動。';
@@ -261,7 +267,7 @@ function open(id){const e=E.find(x=>x.id===id);if(!e)return;const one=e.start===
  $('dbd').innerHTML=(e.desc?`<p>${esc(e.desc)}</p>`:'')+(e.look?`<div class="look"><b>怎麼看</b><p>${esc(e.look)}</p></div>`:'')+`<dl>${R.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl><div class="acts"><button class="main" data-f="${esc(id)}">${favs.has(id)?'已收藏':'收藏'}</button>${known?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.address?(e.venue||'').replace(/ .*$/,'')+' '+e.address:place)}" target="_blank" rel="noopener">地圖</a>`:''}<button id="share" data-id="${esc(id)}">分享</button></div>`;
  if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
 const saveLocal=()=>{try{localStorage.setItem('favs',JSON.stringify([...favs]))}catch{}};
-function fav(id){const add=!favs.has(id);add?favs.add(id):favs.delete(id);saveLocal();const q=()=>$('list').querySelector(`[data-f="${CSS.escape(id)}"]`),y=q()?.getBoundingClientRect().top;draw();if(y!=null&&q())scrollBy(0,q().getBoundingClientRect().top-y);const m=$('dbd').querySelector(`[data-f]`);if(m&&m.dataset.f===id)m.textContent=add?'已收藏':'收藏';}
+function fav(id){const add=!favs.has(id);add?favs.add(id):favs.delete(id);saveLocal();const q=()=>$('list').querySelector(`[data-f="${CSS.escape(id)}"]`),y=q()?.getBoundingClientRect().top;draw();if(y!=null&&q())scrollBy(0,q().getBoundingClientRect().top-y);const m=$('dbd').querySelector(`[data-f]`);if(m&&m.dataset.f===id)m.textContent=add?'已收藏':'收藏';const s=$('feat').querySelector('.hb');if(s&&s.dataset.f===id)s.setAttribute('aria-pressed',add);}
 
 $('cats').innerHTML=Object.entries(C).map(([k,v])=>`<button class="poster" data-c="${k}" style="--c:${v[1]};--f:${v[2]}">${v[3]}<span>${v[0]} <b></b></span></button>`).join('');
 $('form').innerHTML+=Object.entries(FORM).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
@@ -277,9 +283,10 @@ const HOT=[['film','電影'],['music','音樂'],['paint','繪畫'],['fashion','�
 function hot(){$('hot').innerHTML=HOT.map(([k,n])=>`<button data-h="${k}" style="--c:${C[TM[k][1]][1]}" aria-label="看${n}類的活動">${n}</button>`).join('')}
 $('hot').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.w='all';S.day=$('day').value='';S.q=$('q').value='';S.city=$('city').value='';S.form=$('form').value='';S.free=false;jump=true;nav(b.dataset.h)};
 hot();
-function hero(){hot();const t=today(),P=E.filter(e=>e.end>=t&&e.look),f=P.find(e=>e.pick&&e.feature)||P.find(e=>e.pick&&on(e,t,t))||P.find(e=>on(e,t,t))||P[0];$('hero').hidden=!f;if(!f)return;
+const star=t=>{const P=E.filter(e=>e.end>=t&&e.look);return P.find(e=>e.pick&&e.feature)||P.find(e=>e.pick&&on(e,t,t))||P.find(e=>on(e,t,t))||P[0]};
+function hero(){hot();const t=today(),P=E.filter(e=>e.end>=t&&e.look),f=star(t);$('hero').hidden=!f;if(!f)return;
  const g=TM[f.arts[0]][1],k=C[g],F=$('feat');F.style.cssText=`--c:${k[1]};--f:${k[2]}`;
- F.innerHTML=`${k[3]}<div><p>本週主打・${esc([f.city,f.venue].filter(Boolean).join(' '))}</p><h2>${esc(f.title)}</h2><p class="q">${esc(f.look)}</p><p>${f.start===f.end?md(f.start):(f.start<=t?'':md(f.start)+' ')+'至 '+md(f.end)}${pr(f)?'・'+esc(pr(f)):''}</p><button data-o="${esc(f.id)}">更多資訊</button></div>`;
+ F.innerHTML=`${k[3]}<div><p class="tag">${f.pick?'<span>精選七檔</span><i></i>':''}<span>本週主打</span></p><h2>${esc(f.title)}</h2><p class="q">${esc(f.look)}</p><p>${esc([f.city,f.venue].filter(Boolean).join('・'))}<br>${f.start===f.end?md(f.start):(f.start<=t?'':md(f.start)+' ')+'至 '+md(f.end)}${pr(f)?'・'+esc(pr(f)):''}</p><button data-o="${esc(f.id)}">更多資訊</button></div><button class="hb" data-f="${esc(f.id)}" aria-pressed="${favs.has(f.id)}" aria-label="收藏 ${esc(f.title)}">${heart}</button>`;
  const L=P.filter(e=>e!==f&&!e.openRun&&on(e,t,t)).sort((a,b)=>a.end<b.end?-1:1).slice(0,5);
  $('soonbox').innerHTML='<h2>快結束了</h2>'+L.map(e=>{const n=diff(t,e.end);return `<button data-o="${esc(e.id)}" style="--c:${C[TM[e.arts[0]][1]][1]}"><b>${n===0?'今天':n===1?'明天':'剩 '+n+' 天'}</b><span>${esc(e.title)}</span></button>`}).join('')}
 const go=()=>{S.n=48;draw()};
