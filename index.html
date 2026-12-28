@@ -143,9 +143,7 @@ header{position:relative}#subs{position:relative;padding-top:24px}
 .poster span{flex-wrap:nowrap;white-space:nowrap}
 @media(min-width:561px) and (max-width:999px){#cats{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:20px;margin-inline:-20px;padding-inline:20px;scrollbar-width:none}#cats::-webkit-scrollbar{display:none}#cats .poster{flex:0 0 134px;scroll-snap-align:start}}
 @media(min-width:1000px) and (max-width:1190px){#cats .poster span{font-size:14px;gap:0 3px}#cats .poster b{font-size:12px;line-height:1.65}}
-.feat h2{text-wrap:balance}.feat h2 span{display:inline-block;text-wrap:balance}.bd h2,.bd h2 button{text-wrap:balance}
-.tk .bd h2 button{word-break:keep-all;overflow-wrap:break-word;text-wrap:balance}
-.tk .bd h2 button.lo{word-break:normal;text-wrap:pretty}
+.feat h2 span{display:inline-block}
 .tog{min-height:44px;padding:0 22px;border:1px solid var(--ink);background:none}.tog:hover{background:var(--ink);color:var(--bg)}
 #sum{padding-block:18px 14px;color:var(--soft);font-size:15px}
 @media(max-width:900px){.flt{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 26px}.fd.wide{grid-column:1/-1}}
@@ -261,9 +259,8 @@ const labs=e=>{const a=e.arts.slice(0,3);if(S.sub&&e.arts.includes(S.sub)&&!a.in
 const when=(e,t)=>{const b=d=>`<b>${md(d)}</b>`,s=next(e,t),n=diff(t,e.end);if(e.openRun)return b(e.start)+`<i>${e.cat==='film'?'上映':'起'}</i>`;
  if(e.start===e.end||e.days&&s===e.end)return b(e.end)+(n<2?`<i class="u">${n?'明天':'今天'}</i>`:`<i>週${wd(e.end)}</i>`);
  return s>t?b(s)+'<i>至</i>'+b(e.end):(n>14?'<i>至</i>':`<i class="u">${n>1?`剩 ${n} 天`:n?'明天結束':'今天結束'}</i>`)+b(e.end)};
-const brk=s=>s.replace(/(\d{4}) (?=[\u4e00-\u9fff])/g,'$1\u00a0').match(/[^｜：:／，、]+[｜：:／，、]*|[｜：:／，、]+/g).map(esc).join('<wbr>');
 function card(e,t,w){const f=favs.has(e.id);
- return `<article class="tk" style="${sty(e)}"><div class="dt">${when(e,t)}<em>${labs(e)}</em></div><div class="bd"><h2><button data-o="${esc(e.id)}">${brk(e.title)}</button></h2><p>${esc([e.city,e.venue].filter(Boolean).join('・'))}</p>${w&&e.look?`<p class="wy">${esc(e.look)}</p>`:e.desc?`<p class="lk">${esc(e.desc)}</p>`:''}${pr(e)?`<p class="pr">${esc(pr(e))}</p>`:""}</div><button class="hb" data-f="${esc(e.id)}" aria-pressed="${f}" aria-label="收藏 ${esc(e.title)}">${heart}</button></article>`}
+ return `<article class="tk" style="${sty(e)}"><div class="dt">${when(e,t)}<em>${labs(e)}</em></div><div class="bd"><h2><button data-o="${esc(e.id)}">${esc(e.title)}</button></h2><p>${esc([e.city,e.venue].filter(Boolean).join('・'))}</p>${w&&e.look?`<p class="wy">${esc(e.look)}</p>`:e.desc?`<p class="lk">${esc(e.desc)}</p>`:''}${pr(e)?`<p class="pr">${esc(pr(e))}</p>`:""}</div><button class="hb" data-f="${esc(e.id)}" aria-pressed="${f}" aria-label="收藏 ${esc(e.title)}">${heart}</button></article>`}
 function subs(cnt){const g=C[S.cat],box=$('subs');box.hidden=!g[4];if(!g[4]){box.innerHTML='';return}
  box.style.cssText=`--c:${g[1]};--f:${g[2]}`;const f=document.activeElement?.dataset?.s;
  box.innerHTML=`<h2 class="vh">${g[4]}</h2><div class="chips" role="group" aria-label="${g[4]}子類"><button data-s="" aria-pressed="${!S.sub}">全部<b>${loaded?cnt[S.cat]||0:''}</b></button>${T.filter(t=>t[1]===S.cat).map(t=>`<button data-s="${t[0]}" aria-pressed="${S.sub===t[0]}" class="${cnt['_'+t[0]]||LIVE.includes(t[0])?'':'z'}">${t[2]}<b>${loaded?cnt['_'+t[0]]||0:''}</b></button>`).join('')}</div>${S.sub?`<p>${TM[S.sub][3]}</p>`:''}`;
@@ -271,10 +268,8 @@ function subs(cnt){const g=C[S.cat],box=$('subs');box.hidden=!g[4];if(!g[4]){box
 function saved(t){const L=[...favs].map(id=>E.find(e=>e.id===id)).filter(e=>e&&e.end>=t),x=!!L.length;
  $('favbox').hidden=!x;if(!x)$('favt').setAttribute('aria-expanded',false);const op=$('favt').getAttribute('aria-expanded')==='true';
  $('favt').querySelector('b').textContent=L.length;$('favl').hidden=!op;$('favl').innerHTML=op?L.map(e=>card(e,t)).join(''):''}
-const fitT=()=>{const B=[...document.querySelectorAll('.bd h2 button')];B.forEach(b=>b.classList.remove('lo'));B.filter(b=>b.scrollHeight>b.clientHeight+8).forEach(b=>b.classList.add('lo'))};let fitR;addEventListener('resize',()=>{clearTimeout(fitR);fitR=setTimeout(fitT,120)});document.fonts?.ready.then(()=>fitT());document.fonts?.addEventListener?.('loadingdone',()=>fitT());
 const dtx=()=>S.to?md(S.day)+' 至 '+md(S.to):md(S.day)+'（'+wd(S.day)+'）';
-function draw(){paint();fitT()}
-function paint(){if(!S.day)S.to='';$('to').value=S.to;$('to').min=S.day;$('tof').hidden=!S.day;$('tof').parentNode.classList.toggle('rng',!!S.day);$('tof').classList.toggle('set',!!S.to);$('tot').textContent=S.to?md(S.to)+'（'+wd(S.to)+'）':'選結束日';
+function draw(){if(!S.day)S.to='';$('to').value=S.to;$('to').min=S.day;$('tof').hidden=!S.day;$('tof').parentNode.classList.toggle('rng',!!S.day);$('tof').classList.toggle('set',!!S.to);$('tot').textContent=S.to?md(S.to)+'（'+wd(S.to)+'）':'選結束日';
 
  const t=today(),pk=S.cat==='pick',P7=E.filter(e=>e.pick&&e.end>=t),pool=E.filter(e=>base(e,t)),cnt={all:pool.length,pick:P7.length};document.querySelector('.tools').hidden=pk;$('sum').hidden=pk&&loaded&&!err;$('list').classList.toggle('pk',pk);pool.forEach(e=>{for(const g of new Set(e.arts.map(a=>TM[a][1])))cnt[g]=(cnt[g]||0)+1;for(const a of e.arts)cnt['_'+a]=(cnt['_'+a]||0)+1});subs(cnt);saved(t);
  for(const b of $('cats').children){b.setAttribute('aria-pressed',b.dataset.c===S.cat);b.querySelector('b').textContent=loaded&&b.dataset.c!=='pick'?cnt[b.dataset.c]||0:''}
@@ -333,7 +328,7 @@ $('subs').onclick=e=>{const b=e.target.closest('button');if(b)nav(b.dataset.s&&b
 $('when').onclick=e=>{const b=e.target.closest('button');if(b){S.w=b.dataset.w;S.wm=S.w!==defW();S.sort=$('sort').value=S.w==='soon'?'start':'end';S.day=$('day').value='';go()}};
 $('day').onclick=e=>{try{e.target.showPicker()}catch{}};const rng=()=>{if(S.to&&S.to<S.day)[S.day,S.to]=[S.to,S.day];if(S.to===S.day)S.to='';$('day').value=S.day};$('to').onclick=$('day').onclick;$('to').onchange=e=>{S.to=e.target.value;rng();go()};$('day').onchange=e=>{S.day=e.target.value;if(S.day)rng();if(!S.day&&!S.wm)S.w=defW();go()};$('q').oninput=e=>{S.q=e.target.value;go()};
 $('city').onchange=e=>{S.city=e.target.value;go()};$('sort').onchange=e=>{S.sort=e.target.value;go()};
-$('favt').onclick=()=>{$('favt').setAttribute('aria-expanded',$('favt').getAttribute('aria-expanded')!=='true');saved(today());fitT()};$('free').onclick=()=>{S.free=!S.free;go()};
+$('favt').onclick=()=>{$('favt').setAttribute('aria-expanded',$('favt').getAttribute('aria-expanded')!=='true');saved(today())};$('free').onclick=()=>{S.free=!S.free;go()};
 $('more').onclick=()=>{S.n+=48;draw()};
 $('ft').onclick=()=>$('ft').setAttribute('aria-expanded',$('fp').classList.toggle('open'));
 const mq=matchMedia('(max-width:900px)'),mv=()=>$(mq.matches?'tail':'hero').append($('soonbox'));mq.addEventListener('change',mv);mv();
