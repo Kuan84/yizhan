@@ -52,7 +52,7 @@ h1{display:flex;align-items:center;gap:14px;font-size:30px;line-height:1;letter-
 .poster span{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;margin-top:8px;padding-top:8px;border-top:3px solid var(--c);padding-bottom:4px;font:600 16px/1.4 var(--serif)}
 .poster b,.chips b,#hot b{font:400 14px/1.6 "Noto Sans TC",sans-serif;color:#a8a8a8}
 .poster[data-c=all] span{border-image:linear-gradient(90deg,#5286d3 0.00% 14.29%,#71a255 14.29% 28.57%,#dd6d49 28.57% 42.86%,#966fcc 42.86% 57.14%,#e5b23f 57.14% 71.43%,#35a69d 71.43% 85.71%,#e989a5 85.71% 100.00%) 1}
-.poster[aria-pressed=true] span{box-shadow:inset 0 -2px 0 #fff}
+#cats{position:relative}#ln{position:absolute;left:0;top:0;height:2px;background:#fff;pointer-events:none}#ln.go{transition:transform .38s cubic-bezier(.3,.7,.2,1),width .38s cubic-bezier(.3,.7,.2,1)}
 @media(min-width:1000px){.posters{grid-template-columns:repeat(9,minmax(0,1fr))}.poster:first-child{grid-column:auto}.poster svg,.poster:first-child svg{aspect-ratio:1/1.15}}
 @media(max-width:560px){.poster span{font-size:15px}}
 #subs{padding-block:30px 4px}#subs h2{font-size:24px;line-height:1.3}#subs p{font-size:15px;color:var(--soft);margin-top:10px}
@@ -279,7 +279,7 @@ const dtx=()=>S.to?md(S.day)+' 至 '+md(S.to):md(S.day)+'（'+wd(S.day)+'）';
 function draw(){if(!S.day)S.to='';$('to').value=S.to;$('to').min=S.day;$('tof').hidden=!S.day;$('tof').parentNode.classList.toggle('rng',!!S.day);$('tof').classList.toggle('set',!!S.to);$('tot').textContent=S.to?md(S.to)+'（'+wd(S.to)+'）':'選結束日';
 
  const t=today(),pk=S.cat==='pick',P7=E.filter(e=>e.pick&&e.end>=t),pool=E.filter(e=>base(e,t)),cnt={all:pool.length,pick:P7.length};document.querySelector('.tools').hidden=pk;$('sum').hidden=pk&&loaded&&!err;$('list').classList.toggle('pk',pk);pool.forEach(e=>{for(const g of new Set(e.arts.map(a=>TM[a][1])))cnt[g]=(cnt[g]||0)+1;for(const a of e.arts)cnt['_'+a]=(cnt['_'+a]||0)+1});subs(cnt);saved(t);
- for(const b of $('cats').children){b.setAttribute('aria-pressed',b.dataset.c===S.cat);b.querySelector('b').textContent=loaded&&b.dataset.c!=='pick'?cnt[b.dataset.c]||0:''}
+ for(const b of $('cats').querySelectorAll('button')){b.setAttribute('aria-pressed',b.dataset.c===S.cat);b.querySelector('b').textContent=loaded&&b.dataset.c!=='pick'?cnt[b.dataset.c]||0:''}line(1);
  for(const b of $('when').children)b.setAttribute('aria-pressed',!S.day&&b.dataset.w===S.w);
  $('free').setAttribute('aria-pressed',S.free);
  const nf=[S.q.trim(),S.city,S.form,S.free,S.day||S.w==='weekend'||S.w==='soon'].filter(Boolean).length;$('dayt').textContent=S.day?md(S.day)+'（'+wd(S.day)+'）':'不限日期';for(const [i,v] of [['q',S.q.trim()],['day',S.day],['city',S.city],['form',S.form]])$(i).parentNode.classList.toggle('set',!!v);{const k=[S.q.trim(),S.city,S.form,S.free,S.day].filter(Boolean).length;$('ft').textContent=k?`篩選（${k}）`:'篩選'}$('reset').disabled=!nf;$('reset').textContent=nf?`重設（${nf}）`:'重設';
@@ -306,7 +306,9 @@ function open(id){const e=E.find(x=>x.id===id);if(!e)return;const one=e.start===
 const saveLocal=()=>{try{localStorage.setItem('favs',JSON.stringify([...favs]))}catch{}};
 function fav(id){const add=!favs.has(id);add?favs.add(id):favs.delete(id);saveLocal();const q=()=>$('list').querySelector(`[data-f="${CSS.escape(id)}"]`),y=q()?.getBoundingClientRect().top;draw();if(y!=null&&q())scrollBy(0,q().getBoundingClientRect().top-y);const m=$('dbd').querySelector(`[data-f]`);if(m&&m.dataset.f===id)m.textContent=add?'已收藏':'收藏';const s=$('feat').querySelector('.hb');if(s&&s.dataset.f===id)s.setAttribute('aria-pressed',add);}
 
-$('cats').innerHTML=Object.entries(C).map(([k,v])=>`<button class="poster" data-c="${k}" style="--c:${v[1]};--f:${v[2]}">${v[3]}<span>${v[0]} <b></b></span></button>`).join('');
+$('cats').innerHTML=Object.entries(C).map(([k,v])=>`<button class="poster" data-c="${k}" style="--c:${v[1]};--f:${v[2]}">${v[3]}<span>${v[0]} <b></b></span></button>`).join('')+'<i id="ln"></i>';
+function line(go){const b=$('cats').querySelector('[aria-pressed=true]'),l=$('ln');l.hidden=!b;if(!b)return;const s=b.querySelector('span');l.classList.toggle('go',!!go&&!!l.style.width);l.style.width=b.offsetWidth+'px';l.style.transform=`translate(${b.offsetLeft}px,${s.offsetTop+s.offsetHeight-2}px)`}
+new ResizeObserver(()=>line()).observe($('cats'));
 $('form').innerHTML+=Object.entries(FORM).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
 const LIVE=['music','dance','drama'],defW=()=>LIVE.includes(S.sub)?'all':'now';
 const nav=k=>{if(location.hash==='#'+k)route();else location.hash=k};
@@ -316,7 +318,7 @@ function route(){const k=decodeURIComponent(location.hash.slice(1));
  if($('dlg').open)$('dlg').close();
  const was=S.cat+S.sub,wc=S.cat;if(TM[k]){S.sub=k;S.cat=TM[k][1]}else if(C[k]){S.cat=k;S.sub=''}else return;
  if(!S.wm&&!S.day){S.w=defW();if(S.sort==='start')S.sort=$('sort').value='end'}
- if(was!==S.cat+S.sub)S.n=48;if(wc!==S.cat||jump)$('favt').setAttribute('aria-expanded',false);draw();{const c=$('cats'),b=c.querySelector('[aria-pressed=true]');if(b&&c.scrollWidth>c.clientWidth)c.scrollLeft=b.offsetLeft-c.offsetLeft-20}if(jump){jump=false;$(S.sub?'subs':'browse').scrollIntoView()}}
+ if(was!==S.cat+S.sub)S.n=48;if(wc!==S.cat||jump)$('favt').setAttribute('aria-expanded',false);draw();{const c=$('cats'),b=c.querySelector('[aria-pressed=true]');if(b&&c.scrollWidth>c.clientWidth)c.scrollTo({left:b.offsetLeft-20,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}if(jump){jump=false;$(S.sub?'subs':'browse').scrollIntoView()}}
 addEventListener('hashchange',route);
 $('home').onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();nav('pick');scrollTo(0,0)};
 const HOT=[['film','電影'],['music','音樂'],['paint','繪畫'],['fashion','時裝']];
