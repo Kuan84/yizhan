@@ -288,7 +288,7 @@ function draw(){if(!S.day)S.to='';$('to').value=S.to;$('to').min=S.day;$('tof').
   $('nonego').hidden=!E.length;$('nonego').textContent=n&&!all?'不限時間':'清除篩選';$('nonego').dataset.r=n&&!all?'':'1'}
 }
 function stamp(){if(!meta?.updatedAt)return;const d=new Date(meta.updatedAt),old=Date.now()-d>10*864e5;
- $('stamp').textContent=(old?'資料可能過期，':'')+'上次更新 '+new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(d)}
+ $('stamp').textContent=(old?'資料可能過期，':'')+'上次更新 '+new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric'}).format(d)}
 function cities(){const o=['台北','新北','桃園','新竹','台中','彰化','南投','嘉義','台南','高雄','屏東','宜蘭','花蓮','台東'],s=[...new Set(E.map(e=>e.city).filter(c=>c&&!/^全台/.test(c)))].sort((a,b)=>(o.indexOf(a)+99)%99-(o.indexOf(b)+99)%99);
  $('city').innerHTML='<option value="">所有縣市</option>'+s.map(c=>`<option>${esc(c)}</option>`).join('');if(S.city&&!s.includes(S.city))S.city='';$('city').value=S.city}
 function open(id){const e=E.find(x=>x.id===id);if(!e)return;const one=e.start===e.end||e.openRun,h=u=>/^https:\/\//.test(u||'')?esc(u):'',place=[e.city,e.venue].filter(Boolean).join(' '),known=!/請見售票頁/.test(e.venue||'')&&!/^全台/.test(e.city||'');
