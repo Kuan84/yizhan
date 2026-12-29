@@ -143,7 +143,7 @@ header{position:relative}#subs{position:relative;padding-top:24px}
 .poster span{flex-wrap:nowrap;white-space:nowrap}
 @media(min-width:561px) and (max-width:999px){#cats{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:20px;margin-inline:-20px;padding-inline:20px;scrollbar-width:none}#cats::-webkit-scrollbar{display:none}#cats .poster{flex:0 0 134px;scroll-snap-align:start}}
 @media(min-width:1000px) and (max-width:1190px){#cats .poster span{font-size:14px;gap:0 3px}#cats .poster b{font-size:12px;line-height:1.65}}
-.feat h2 span{display:inline-block}
+.feat h2 span{display:inline-block}@media(max-width:560px){.feat h2{display:flow-root}}
 .tog{min-height:44px;padding:0 22px;border:1px solid var(--ink);background:none}.tog:hover{background:var(--ink);color:var(--bg)}
 #sum{padding-block:18px 14px;color:var(--soft);font-size:15px}
 @media(max-width:900px){.flt{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 26px}.fd.wide{grid-column:1/-1}}
