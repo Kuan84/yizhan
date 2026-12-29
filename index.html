@@ -60,7 +60,7 @@ h1{display:flex;align-items:center;gap:14px;font-size:30px;line-height:1;letter-
 .chips button{min-height:44px;padding:0;border:0;border-bottom:2px solid transparent;background:none}
 .chips b{margin-left:6px;color:var(--soft)}.chips .z{color:var(--soft)}
 #subs h2::before{content:"";display:inline-block;width:.62em;height:.62em;background:var(--c);margin-right:.4em}
-.chips button[aria-pressed=true]{border-color:var(--c);border-width:3px;font-weight:700}
+.chips button[aria-pressed=true]{border-width:3px;font-weight:700}.chips .ln{height:3px;background:var(--c)}
 </style>
 <style>
 #hot{display:flex;gap:28px}
@@ -268,9 +268,9 @@ const when=(e,t)=>{const b=d=>`<b>${md(d)}</b>`,s=next(e,t),n=diff(t,e.end);if(e
  return s>t?b(s)+'<i>至</i>'+b(e.end):(n>14?'<i>至</i>':`<i class="u">${n>1?`剩 ${n} 天`:n?'明天結束':'今天結束'}</i>`)+b(e.end)};
 function card(e,t,w){const f=favs.has(e.id);
  return `<article class="tk" style="${sty(e)}"><div class="dt">${when(e,t)}<em>${labs(e)}</em></div><div class="bd"><h2><button data-o="${esc(e.id)}">${esc(e.title)}</button></h2><p>${esc([e.city,e.venue].filter(Boolean).join('・'))}</p>${w&&e.look?`<p class="wy">${esc(e.look)}</p>`:e.desc?`<p class="lk">${esc(e.desc)}</p>`:''}${pr(e)?`<p class="pr">${esc(pr(e))}</p>`:""}</div><button class="hb" data-f="${esc(e.id)}" aria-pressed="${f}" aria-label="收藏 ${esc(e.title)}">${heart}</button></article>`}
-function subs(cnt){const g=C[S.cat],box=$('subs');box.hidden=!g[4];if(!g[4]){box.innerHTML='';return}
+function subs(cnt){const g=C[S.cat],box=$('subs'),o=box.dataset.k===S.cat&&box.querySelector('.ln');box.dataset.k=S.cat;box.hidden=!g[4];if(!g[4]){box.innerHTML='';return}
  box.style.cssText=`--c:${g[1]};--f:${g[2]}`;const f=document.activeElement?.dataset?.s;
- box.innerHTML=`<h2 class="vh">${g[4]}</h2><div class="chips" role="group" aria-label="${g[4]}子類"><button data-s="" aria-pressed="${!S.sub}">全部<b>${loaded?cnt[S.cat]||0:''}</b></button>${T.filter(t=>t[1]===S.cat).map(t=>`<button data-s="${t[0]}" aria-pressed="${S.sub===t[0]}" class="${cnt['_'+t[0]]||LIVE.includes(t[0])?'':'z'}">${t[2]}<b>${loaded?cnt['_'+t[0]]||0:''}</b></button>`).join('')}</div>${S.sub?`<p>${TM[S.sub][3]}</p>`:''}`;
+ box.innerHTML=`<h2 class="vh">${g[4]}</h2><div class="chips" role="group" aria-label="${g[4]}子類"><button data-s="" aria-pressed="${!S.sub}">全部<b>${loaded?cnt[S.cat]||0:''}</b></button>${T.filter(t=>t[1]===S.cat).map(t=>`<button data-s="${t[0]}" aria-pressed="${S.sub===t[0]}" class="${cnt['_'+t[0]]||LIVE.includes(t[0])?'':'z'}">${t[2]}<b>${loaded?cnt['_'+t[0]]||0:''}</b></button>`).join('')}<i class="ln"></i></div>${S.sub?`<p>${TM[S.sub][3]}</p>`:''}`;if(o){const l=box.querySelector('.ln');l.style.cssText=o.style.cssText;l.dataset.y=o.dataset.y;l.offsetWidth}line('subs',1);
  if(f!=null)box.querySelector(`[data-s="${f}"]`)?.focus()}
 function saved(t){const L=[...favs].map(id=>E.find(e=>e.id===id)).filter(e=>e&&e.end>=t),x=!!L.length;
  $('favbox').hidden=!x;if(!x)$('favt').setAttribute('aria-expanded',false);const op=$('favt').getAttribute('aria-expanded')==='true';
@@ -308,8 +308,9 @@ function fav(id){const add=!favs.has(id);add?favs.add(id):favs.delete(id);saveLo
 
 $('cats').innerHTML=Object.entries(C).map(([k,v])=>`<button class="poster" data-c="${k}" style="--c:${v[1]};--f:${v[2]}">${v[3]}<span>${v[0]} <b></b></span></button>`).join('')+'<i class="ln"></i>';
 $('when').insertAdjacentHTML('beforeend','<i class="ln"></i>');
-function line(id,go){const b=$(id).querySelector('[aria-pressed=true]'),l=$(id).querySelector('.ln'),w=b?b.offsetWidth:0;l.hidden=!w;if(!w){l.style.width='';return}const s=b.querySelector('span')||b;l.classList.toggle('go',!!go&&!!l.style.width);l.style.width=w+'px';l.style.transform=`translate(${b.offsetLeft}px,${s.offsetTop+s.offsetHeight-2}px)`}
-for(const id of ['cats','when'])new ResizeObserver(()=>line(id)).observe($(id));
+function line(id,go){const b=$(id).querySelector('[aria-pressed=true]'),l=$(id).querySelector('.ln'),w=b?b.offsetWidth:0;if(!l)return;l.hidden=!w;if(!w){l.style.width='';return}const s=b.querySelector('span')||b,y=s.offsetTop+s.offsetHeight-l.offsetHeight;l.classList.toggle('go',!!go&&!!l.style.width&&+l.dataset.y===y);l.dataset.y=y;l.style.width=w+'px';l.style.transform=`translate(${b.offsetLeft}px,${y}px)`}
+for(const id of ['cats','when','subs']){let w;new ResizeObserver(()=>{const n=$(id).clientWidth;if(n!==w){w=n;line(id)}}).observe($(id))}
+document.fonts?.addEventListener('loadingdone',()=>['cats','when','subs'].forEach(id=>line(id,1)));
 $('form').innerHTML+=Object.entries(FORM).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
 const LIVE=['music','dance','drama'],defW=()=>LIVE.includes(S.sub)?'all':'now';
 const nav=k=>{if(location.hash==='#'+k)route();else location.hash=k};
