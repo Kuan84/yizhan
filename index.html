@@ -143,7 +143,7 @@ header{position:relative}#subs{position:relative;padding-top:24px}
 .poster span{flex-wrap:nowrap;white-space:nowrap}
 @media(min-width:561px) and (max-width:999px){#cats{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:20px;margin-inline:-20px;padding-inline:20px;scrollbar-width:none}#cats::-webkit-scrollbar{display:none}#cats .poster{flex:0 0 134px;scroll-snap-align:start}}
 @media(min-width:1000px) and (max-width:1190px){#cats .poster span{font-size:14px;gap:0 3px}#cats .poster b{font-size:12px;line-height:1.65}}
-.feat h2 span{display:inline-block}@media(max-width:560px){.feat h2{display:flow-root}}
+.feat::before{content:'';position:absolute;z-index:1;inset:0 0 auto;height:5px;background:var(--g)}.feat h2 span{display:inline-block}@media(max-width:560px){.feat h2{display:flow-root}}
 .tog{min-height:44px;padding:0 22px;border:1px solid var(--ink);background:none}.tog:hover{background:var(--ink);color:var(--bg)}
 #sum{padding-block:18px 14px;color:var(--soft);font-size:15px}
 @media(max-width:900px){.flt{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 26px}.fd.wide{grid-column:1/-1}}
@@ -325,7 +325,7 @@ $('hot').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.wm=false;
 hot();
 const star=t=>{const P=E.filter(e=>e.end>=t&&e.look);return P.find(e=>e.pick&&e.feature)||P.find(e=>e.pick&&on(e,t,t))||P.find(e=>on(e,t,t))||P[0]};
 function hero(){hot();const t=today(),P=E.filter(e=>e.end>=t&&e.look),f=star(t);$('hero').hidden=!f;if(!f)return;
- const g=TM[f.arts[0]][1],k=C[g],F=$('feat');F.style.cssText=`--c:${k[1]};--f:${k[2]}`;
+ const g=TM[f.arts[0]][1],k=C[g],F=$('feat');const G=[...new Set(f.arts.map(a=>C[TM[a][1]][1]))];F.style.cssText=`--c:${k[1]};--f:${k[2]};--g:linear-gradient(90deg,${G.map((c,i)=>`${c} ${100*i/G.length}% ${100*(i+1)/G.length}%`).join(',')})`;
  F.innerHTML=`${ART[f.id]||k[3]}<div><p class="tag">${f.pick?'<span>精選七檔</span><i></i>':''}<span>本週主打</span></p><h2>${f.title.match(/[^｜：:]+[｜：:]*|[｜：:]+/g).map(x=>`<span>${esc(x)}</span>`).join('')}</h2><p class="q">${esc(f.look)}</p><p>${esc([f.city,f.venue].filter(Boolean).join('・'))}<br>${f.start===f.end?md(f.start):(f.start<=t?'':md(f.start)+' ')+'至 '+md(f.end)}${pr(f)?'・'+esc(pr(f)):''}</p><button data-o="${esc(f.id)}">更多資訊</button></div><button class="hb" data-f="${esc(f.id)}" aria-pressed="${favs.has(f.id)}" aria-label="收藏 ${esc(f.title)}">${heart}</button>`;
  const L=P.filter(e=>e!==f&&!e.openRun&&on(e,t,t)).sort((a,b)=>a.end<b.end?-1:1).slice(0,5);
  $('soonbox').innerHTML='<h2>快結束了</h2>'+L.map(e=>{const n=diff(t,e.end);return `<button data-o="${esc(e.id)}" style="--c:${C[TM[e.arts[0]][1]][1]}"><b>${n===0?'今天':n===1?'明天':'剩 '+n+' 天'}</b><span>${esc(e.title)}</span></button>`}).join('')}
