@@ -318,7 +318,7 @@ function fav(id,still){const add=!favs.has(id);add?favs.add(id):favs.delete(id);
 
 $('cats').innerHTML=Object.entries(C).map(([k,v])=>`<button class="poster" data-c="${k}" style="--c:${v[1]};--f:${v[2]}">${v[3]}<span>${v[0]} <b></b></span></button>`).join('')+'<i class="ln"></i>';
 $('when').insertAdjacentHTML('beforeend','<i class="ln"></i>');
-function line(id,go){const b=$(id).querySelector('[aria-pressed=true]'),l=$(id).querySelector('.ln'),w=b?b.offsetWidth:0;if(!l)return;l.hidden=!w;if(!w){l.style.width='';return}const s=b.querySelector('span')||b,y=s.offsetTop+s.offsetHeight-l.offsetHeight;l.classList.toggle('go',!!go&&!!l.style.width&&+l.dataset.y===y);l.dataset.y=y;l.style.width=w+'px';l.style.transform=`translate(${b.offsetLeft}px,${y}px)`}
+function line(id,go){const b=$(id).querySelector('[aria-pressed=true]'),l=$(id).querySelector('.ln'),w=b?b.offsetWidth:0;if(!l)return;l.hidden=!w;if(!w){l.style.width='';return}const s=b.querySelector('span')||b,y=s.offsetTop+s.offsetHeight-l.offsetHeight;const had=!!go&&!!l.style.width,same=+l.dataset.y===y;l.classList.toggle('go',had&&same);if(had&&!same&&l.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)l.animate([{clipPath:'inset(0 50%)'},{clipPath:'inset(0 0)'}],{duration:380,easing:'cubic-bezier(.3,.7,.2,1)'});l.dataset.y=y;l.style.width=w+'px';l.style.transform=`translate(${b.offsetLeft}px,${y}px)`}
 for(const id of ['cats','when','subs']){let w;new ResizeObserver(()=>{const n=$(id).clientWidth;if(n!==w){w=n;line(id)}}).observe($(id))}
 document.fonts?.addEventListener('loadingdone',()=>['cats','when','subs'].forEach(id=>line(id,1)));
 $('form').innerHTML+=Object.entries(FORM).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
